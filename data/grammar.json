@@ -1,0 +1,1670 @@
+[
+{
+"id": "tenses",
+"title": "Tenses — Hệ thống thì",
+"lv": "A2–B2",
+"sum": "Chọn thì đúng dựa trên mốc thời gian và việc hành động đã kết thúc hay chưa.",
+"sections": [
+{
+"h": "Nguyên tắc cốt lõi",
+"body": "Tiếng Anh không chọn thì theo từ chỉ thời gian trong tiếng Việt mà theo hai câu hỏi: hành động xảy ra lúc nào, và nó đã kết thúc hay còn liên quan đến hiện tại.",
+"formula": [],
+"ex": []
+},
+{
+"h": "Present Simple vs Present Continuous",
+"body": "Present Simple cho sự thật, thói quen, thời gian biểu. Present Continuous cho việc đang diễn ra lúc nói hoặc giai đoạn tạm thời.",
+"formula": [
+"S + V(s/es) — thói quen, sự thật",
+"S + am/is/are + V-ing — đang diễn ra, tạm thời"
+],
+"ex": [
+{
+"en": "I work in a design office.",
+"vi": "Tôi làm ở một văn phòng thiết kế. (sự thật lâu dài)"
+},
+{
+"en": "I am working on a bridge project this month.",
+"vi": "Tháng này tôi đang làm một dự án cầu. (tạm thời)"
+}
+]
+},
+{
+"h": "Past Simple vs Present Perfect",
+"body": "Past Simple dùng khi có mốc thời gian đã qua và kết thúc. Present Perfect dùng khi không nêu mốc cụ thể, hoặc việc đó còn ảnh hưởng tới hiện tại.",
+"formula": [
+"S + V2/V-ed + mốc quá khứ (yesterday, in 2020, last week)",
+"S + have/has + V3 — chưa nêu mốc, hoặc còn liên quan hiện tại",
+"since + điểm thời gian / for + khoảng thời gian"
+],
+"ex": [
+{
+"en": "We finished the report last Friday.",
+"vi": "Chúng tôi làm xong báo cáo thứ Sáu tuần trước."
+},
+{
+"en": "We have finished the report.",
+"vi": "Chúng tôi đã xong báo cáo. (nên giờ có thể gửi)"
+},
+{
+"en": "She has worked here since 2019.",
+"vi": "Cô ấy làm ở đây từ 2019 đến giờ."
+}
+]
+},
+{
+"h": "Present Perfect Continuous & Past Perfect",
+"body": "Present Perfect Continuous nhấn vào quá trình kéo dài tới hiện tại. Past Perfect chỉ việc xảy ra trước một việc khác trong quá khứ.",
+"formula": [
+"S + have/has been + V-ing — nhấn vào quá trình",
+"S + had + V3 — việc xảy ra trước một mốc quá khứ khác"
+],
+"ex": [
+{
+"en": "It has been raining all morning.",
+"vi": "Trời mưa suốt cả sáng nay."
+},
+{
+"en": "When we arrived, the meeting had already started.",
+"vi": "Khi chúng tôi đến thì cuộc họp đã bắt đầu rồi."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "I am living in Hue since 2015.",
+"r": "I have lived in Hue since 2015.",
+"n": "Với since/for chỉ việc kéo dài đến hiện tại, dùng Present Perfect, không dùng Present Continuous."
+},
+{
+"w": "I have seen him yesterday.",
+"r": "I saw him yesterday.",
+"n": "Có mốc quá khứ đã kết thúc (yesterday) thì bắt buộc Past Simple."
+},
+{
+"w": "She is knowing the answer.",
+"r": "She knows the answer.",
+"n": "Động từ trạng thái (know, understand, believe, belong) không dùng dạng tiếp diễn."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "I ___ this software for three years and I still like it.",
+"opts": [
+"use",
+"have been using",
+"used",
+"am using"
+],
+"a": 1,
+"why": "'For three years' + việc còn tiếp diễn đến hiện tại nên dùng Present Perfect Continuous: have been using.",
+"whyNot": [
+"'use' là Present Simple, không diễn tả khoảng thời gian kéo dài tới hiện tại.",
+"",
+"'used' là quá khứ đơn, hàm ý đã kết thúc và không còn dùng nữa.",
+"'am using' chỉ việc đang làm lúc này, không bao được khoảng ba năm."
+],
+"rule": "have/has been + V-ing cho quá trình kéo dài từ quá khứ đến hiện tại.",
+"similar": "They have been waiting for the permit since March."
+},
+{
+"type": "mcq",
+"q": "By the time the inspector arrived, we ___ the test.",
+"opts": [
+"finished",
+"have finished",
+"had finished",
+"were finishing"
+],
+"a": 2,
+"why": "Hai việc trong quá khứ; việc xong trước dùng Past Perfect: had finished.",
+"whyNot": [
+"Past Simple không thể hiện rõ việc nào xảy ra trước.",
+"Present Perfect không dùng chung với mốc quá khứ đã kết thúc.",
+"",
+"'were finishing' diễn tả đang dở, trái nghĩa với 'by the time'."
+],
+"rule": "had + V3 cho hành động xảy ra trước một mốc quá khứ khác.",
+"similar": "When she called, I had already left the office."
+},
+{
+"type": "fill",
+"q": "Water ___ (boil) at 100 degrees Celsius.",
+"a": [
+"boils"
+],
+"why": "Sự thật khoa học luôn dùng Present Simple, chủ ngữ số ít nên thêm -s: boils.",
+"rule": "Present Simple cho sự thật hiển nhiên."
+},
+{
+"type": "fill",
+"q": "She ___ (not reply) to my email yet.",
+"a": [
+"has not replied",
+"hasn't replied",
+"has not yet replied"
+],
+"why": "'Yet' đi với Present Perfect ở câu phủ định: has not replied.",
+"rule": "yet / already / just thường đi với Present Perfect."
+},
+{
+"type": "error",
+"q": "I have finished the drawing two hours ago.",
+"a": [
+"I finished the drawing two hours ago."
+],
+"why": "'Two hours ago' là mốc quá khứ xác định nên phải dùng Past Simple 'finished'.",
+"rule": "ago luôn đi với Past Simple."
+},
+{
+"type": "transform",
+"q": "I started working here in 2021.",
+"lead": "I have",
+"a": [
+"I have worked here since 2021.",
+"I have been working here since 2021."
+],
+"why": "Chuyển sang Present Perfect với 'since + mốc thời gian' để diễn tả việc còn tiếp tục.",
+"rule": "since + điểm thời gian, for + khoảng thời gian."
+}
+]
+},
+{
+"id": "conditionals",
+"title": "Conditionals — Câu điều kiện",
+"lv": "B1–C1",
+"sum": "Bốn loại điều kiện cơ bản cộng dạng trộn, phân biệt theo mức thực tế và mốc thời gian.",
+"sections": [
+{
+"h": "Bốn loại cơ bản",
+"body": "Khác biệt nằm ở chỗ điều kiện có thật hay không và thuộc thời gian nào.",
+"formula": [
+"Type 0: If + S + V(s), S + V(s) — sự thật luôn đúng",
+"Type 1: If + S + V(s), S + will + V — có thể xảy ra ở tương lai",
+"Type 2: If + S + V2/were, S + would + V — không thật ở hiện tại",
+"Type 3: If + S + had + V3, S + would have + V3 — không thật ở quá khứ"
+],
+"ex": [
+{
+"en": "If you heat steel, it expands.",
+"vi": "Nếu nung thép thì nó giãn ra. (quy luật)"
+},
+{
+"en": "If it rains, we will stop the pour.",
+"vi": "Nếu mưa, chúng tôi sẽ dừng đổ bê tông."
+},
+{
+"en": "If I had more time, I would redo the model.",
+"vi": "Nếu có nhiều thời gian hơn, tôi sẽ làm lại mô hình. (thực tế là không có)"
+},
+{
+"en": "If we had checked the level, we would not have made that mistake.",
+"vi": "Nếu đã kiểm tra cao độ, chúng tôi đã không mắc lỗi đó."
+}
+]
+},
+{
+"h": "Điều kiện trộn (mixed)",
+"body": "Khi nguyên nhân ở quá khứ nhưng kết quả ở hiện tại, hoặc ngược lại, hai nửa câu dùng hai mốc khác nhau.",
+"formula": [
+"If + had + V3, S + would + V — nguyên nhân quá khứ, kết quả hiện tại",
+"If + V2/were, S + would have + V3 — tình trạng hiện tại, kết quả quá khứ"
+],
+"ex": [
+{
+"en": "If I had studied engineering, I would work in construction now.",
+"vi": "Nếu hồi đó tôi học kỹ thuật thì giờ tôi đang làm xây dựng."
+},
+{
+"en": "If she were more careful, she would not have lost the file.",
+"vi": "Nếu cô ấy cẩn thận hơn thì đã không mất tệp đó."
+}
+]
+},
+{
+"h": "Đảo ngữ và biến thể",
+"body": "Trong văn viết trang trọng, có thể bỏ 'if' và đảo trợ động từ lên trước. Unless = if not.",
+"formula": [
+"Were I you, ... = If I were you, ...",
+"Had we known, ... = If we had known, ...",
+"Should you need help, ... = If you should need help, ..."
+],
+"ex": [
+{
+"en": "Had we known about the delay, we would have rescheduled.",
+"vi": "Nếu biết việc chậm trễ, chúng tôi đã xếp lại lịch."
+},
+{
+"en": "Unless you book early, there will be no seats.",
+"vi": "Nếu bạn không đặt sớm thì sẽ hết chỗ."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "If I will have time, I will call you.",
+"r": "If I have time, I will call you.",
+"n": "Không dùng 'will' trong mệnh đề if của điều kiện loại 1."
+},
+{
+"w": "If I would be you, I would wait.",
+"r": "If I were you, I would wait.",
+"n": "Loại 2 dùng V2; với 'be' thì dùng 'were' cho mọi chủ ngữ trong văn trang trọng."
+},
+{
+"w": "Unless you do not pay, they will stop work.",
+"r": "Unless you pay, they will stop work.",
+"n": "'Unless' đã mang nghĩa phủ định, không thêm 'not' nữa."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "If the survey data ___ accurate, the whole design would be wrong.",
+"opts": [
+"is not",
+"were not",
+"had not been",
+"will not be"
+],
+"a": 1,
+"why": "Giả định trái thực tế ở hiện tại (loại 2) nên dùng 'were not' đi với 'would be'.",
+"whyNot": [
+"'is not' là loại 1, phải đi với 'will', không phải 'would'.",
+"",
+"'had not been' là loại 3, kết quả phải là 'would have been'.",
+"Không dùng 'will' trong mệnh đề if."
+],
+"rule": "Type 2: If + V2/were, ... would + V.",
+"similar": "If I knew his number, I would call him."
+},
+{
+"type": "mcq",
+"q": "___ we been aware of the risk, we would have added extra supports.",
+"opts": [
+"If",
+"Had",
+"Were",
+"Should"
+],
+"a": 1,
+"why": "Kết quả 'would have added' thuộc điều kiện loại 3. Dạng đảo ngữ của 'If we had been aware' là 'Had we been aware'.",
+"whyNot": [
+"'If' thì phải viết đủ: If we had been aware ... .",
+"",
+"'Were' thuộc loại 2 và kết quả phải là 'would add'.",
+"'Should' dùng cho khả năng tương lai, không khớp với quá khứ."
+],
+"rule": "Đảo ngữ loại 3: Had + S + V3.",
+"similar": "Had they warned us earlier, we would have changed the plan."
+},
+{
+"type": "fill",
+"q": "If you ___ (not rush), you would not have broken it.",
+"a": [
+"had not rushed",
+"hadn't rushed"
+],
+"why": "Kết quả 'would not have broken' là loại 3 nên mệnh đề if dùng had + V3.",
+"rule": "Type 3: If + had + V3, ... would have + V3."
+},
+{
+"type": "fill",
+"q": "If I ___ (be) you, I would ask for a written confirmation.",
+"a": [
+"were",
+"was"
+],
+"why": "Điều kiện loại 2 với 'be' dùng 'were' (dạng chuẩn); 'was' được chấp nhận trong văn nói.",
+"rule": "If I were you là mẫu câu khuyên bảo."
+},
+{
+"type": "error",
+"q": "If we would have more budget, we would use better materials.",
+"a": [
+"If we had more budget, we would use better materials."
+],
+"why": "Mệnh đề if của loại 2 dùng quá khứ đơn 'had', không dùng 'would have'.",
+"rule": "Không bao giờ có 'would' trong mệnh đề if."
+},
+{
+"type": "transform",
+"q": "I did not save the file, so I lost my work.",
+"lead": "If I",
+"a": [
+"If I had saved the file, I would not have lost my work."
+],
+"why": "Việc đã xảy ra trong quá khứ và nói ngược lại thực tế, nên dùng loại 3.",
+"rule": "Type 3 diễn tả điều trái thực tế trong quá khứ."
+}
+]
+},
+{
+"id": "passive",
+"title": "Passive Voice — Câu bị động",
+"lv": "B1–C1",
+"sum": "Dùng khi hành động quan trọng hơn người thực hiện, phổ biến trong văn kỹ thuật và báo cáo.",
+"sections": [
+{
+"h": "Công thức chung",
+"body": "Lấy tân ngữ của câu chủ động làm chủ ngữ, chia 'be' theo thì gốc, động từ chính về V3.",
+"formula": [
+"Present: am/is/are + V3",
+"Past: was/were + V3",
+"Present Perfect: have/has been + V3",
+"Future: will be + V3",
+"Modal: can/must/should + be + V3",
+"Continuous: is/was being + V3"
+],
+"ex": [
+{
+"en": "The samples are tested every week.",
+"vi": "Các mẫu được kiểm tra hằng tuần."
+},
+{
+"en": "The bridge was completed in 2022.",
+"vi": "Cây cầu được hoàn thành năm 2022."
+},
+{
+"en": "All permits must be obtained before work starts.",
+"vi": "Mọi giấy phép phải được xin trước khi thi công."
+}
+]
+},
+{
+"h": "Khi nào nên dùng bị động",
+"body": "Khi không biết hoặc không cần nêu người làm, khi muốn nhấn vào đối tượng, hoặc trong văn phong khách quan như báo cáo và quy trình.",
+"formula": [
+"by + người làm chỉ thêm khi thực sự cần thiết"
+],
+"ex": [
+{
+"en": "The report was reviewed by an external consultant.",
+"vi": "Báo cáo được một đơn vị tư vấn độc lập xem xét."
+},
+{
+"en": "Concrete is poured in layers.",
+"vi": "Bê tông được đổ theo từng lớp."
+}
+]
+},
+{
+"h": "Dạng đặc biệt",
+"body": "Động từ hai tân ngữ có hai cách bị động. Một số cấu trúc với 'it is said that' rất hay gặp trong báo chí.",
+"formula": [
+"They gave me a copy → I was given a copy / A copy was given to me",
+"It is said that he resigned = He is said to have resigned",
+"get + V3 trong văn nói: The window got broken."
+],
+"ex": [
+{
+"en": "We were given two weeks to respond.",
+"vi": "Chúng tôi được cho hai tuần để phản hồi."
+},
+{
+"en": "It is believed that costs will rise.",
+"vi": "Người ta cho rằng chi phí sẽ tăng."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "The problem was happened last week.",
+"r": "The problem happened last week.",
+"n": "Động từ nội động (happen, occur, arrive, rise) không có dạng bị động."
+},
+{
+"w": "The letter is wrote by the manager.",
+"r": "The letter was written by the manager.",
+"n": "Phải dùng V3 đúng (written) và chia 'be' đúng thì."
+},
+{
+"w": "This rule must be followed by everyone must.",
+"r": "This rule must be followed by everyone.",
+"n": "Sau modal chỉ cần 'be + V3', không lặp lại modal."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "The new standard ___ in all projects since January.",
+"opts": [
+"applies",
+"has been applied",
+"was applying",
+"is applying"
+],
+"a": 1,
+"why": "'Since January' cần Present Perfect, và tiêu chuẩn là đối tượng được áp dụng nên dùng bị động: has been applied.",
+"whyNot": [
+"'applies' là chủ động, tiêu chuẩn không tự áp dụng chính nó.",
+"",
+"'was applying' là quá khứ tiếp diễn chủ động, không khớp với since.",
+"'is applying' là chủ động và sai nghĩa."
+],
+"rule": "Present Perfect bị động: have/has been + V3.",
+"similar": "The forms have been submitted already."
+},
+{
+"type": "mcq",
+"q": "All visitors ___ wear a helmet on site.",
+"opts": [
+"must be",
+"must",
+"are must",
+"must to"
+],
+"a": 1,
+"why": "Đây là câu chủ động: người đến phải đeo mũ, nên chỉ cần 'must + V'.",
+"whyNot": [
+"'must be wear' sai vì 'wear' không ở dạng V3.",
+"",
+"'are must' sai ngữ pháp, modal không đi với 'be' kiểu này.",
+"Sau must không dùng 'to'."
+],
+"rule": "Modal + V nguyên thể ở chủ động; modal + be + V3 ở bị động.",
+"similar": "Helmets must be worn at all times."
+},
+{
+"type": "fill",
+"q": "The invoice ___ (send) yesterday afternoon.",
+"a": [
+"was sent"
+],
+"why": "Hóa đơn được gửi, mốc quá khứ xác định nên dùng was + V3.",
+"rule": "Past Simple bị động: was/were + V3."
+},
+{
+"type": "fill",
+"q": "The equipment ___ (repair) at the moment.",
+"a": [
+"is being repaired"
+],
+"why": "Đang được sửa ngay lúc này nên dùng Present Continuous bị động: is being repaired.",
+"rule": "is/are being + V3."
+},
+{
+"type": "error",
+"q": "The results will announced next week.",
+"a": [
+"The results will be announced next week."
+],
+"why": "Thiếu 'be' sau 'will' trong câu bị động tương lai.",
+"rule": "will be + V3."
+},
+{
+"type": "transform",
+"q": "Someone has stolen my laptop.",
+"lead": "My laptop",
+"a": [
+"My laptop has been stolen."
+],
+"why": "Chủ ngữ không xác định nên bỏ đi, chuyển sang Present Perfect bị động.",
+"rule": "Khi người làm là 'someone', thường bỏ cụm 'by' trong câu bị động."
+}
+]
+},
+{
+"id": "reported",
+"title": "Reported Speech — Câu tường thuật",
+"lv": "B1–B2",
+"sum": "Lùi thì, đổi đại từ và đổi trạng từ thời gian khi thuật lại lời người khác.",
+"sections": [
+{
+"h": "Lùi thì",
+"body": "Khi động từ tường thuật ở quá khứ (said, told), động từ trong lời nói lùi một bậc.",
+"formula": [
+"present → past: do → did; am/is → was",
+"past → past perfect: did → had done",
+"will → would; can → could; must → had to",
+"Present Perfect → Past Perfect"
+],
+"ex": [
+{
+"en": "She said she was busy.",
+"vi": "Cô ấy nói cô ấy đang bận."
+},
+{
+"en": "He told me he had finished the check.",
+"vi": "Anh ấy nói với tôi là anh ấy đã kiểm tra xong."
+}
+]
+},
+{
+"h": "Đổi đại từ và trạng từ",
+"body": "Đại từ đổi theo người kể; từ chỉ thời gian và nơi chốn cũng chuyển.",
+"formula": [
+"now → then; today → that day; tomorrow → the next day",
+"yesterday → the day before; this → that; here → there"
+],
+"ex": [
+{
+"en": "They said they would send it the next day.",
+"vi": "Họ nói họ sẽ gửi nó vào ngày hôm sau."
+}
+]
+},
+{
+"h": "Câu hỏi và câu đề nghị",
+"body": "Câu hỏi tường thuật dùng trật tự câu kể. Câu yêu cầu dùng ask + somebody + to V.",
+"formula": [
+"Yes/No: ask if / whether + S + V",
+"Wh-: ask + wh-word + S + V",
+"Mệnh lệnh: tell/ask somebody (not) to do something"
+],
+"ex": [
+{
+"en": "He asked whether the drawings were ready.",
+"vi": "Anh ấy hỏi liệu bản vẽ đã sẵn sàng chưa."
+},
+{
+"en": "She asked me to check the levels again.",
+"vi": "Cô ấy nhờ tôi kiểm tra lại cao độ."
+}
+]
+},
+{
+"h": "Khi không lùi thì",
+"body": "Giữ nguyên thì nếu sự việc vẫn đúng ở hiện tại, là sự thật hiển nhiên, hoặc động từ tường thuật ở hiện tại.",
+"formula": [
+"He says he lives in Hue. (không lùi)",
+"She said water boils at 100 degrees. (sự thật)"
+],
+"ex": [
+{
+"en": "The manager says the deadline is Friday.",
+"vi": "Quản lý nói hạn chót là thứ Sáu."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "He asked me where was the office.",
+"r": "He asked me where the office was.",
+"n": "Câu hỏi tường thuật giữ trật tự chủ ngữ trước động từ."
+},
+{
+"w": "She said me that she was tired.",
+"r": "She told me that she was tired.",
+"n": "'Say' không có tân ngữ người trực tiếp; dùng 'tell somebody'."
+},
+{
+"w": "He told to me he would come.",
+"r": "He told me he would come.",
+"n": "Sau 'tell' không dùng 'to' trước tân ngữ người."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "She said she ___ the report the following week.",
+"opts": [
+"will finish",
+"would finish",
+"finishes",
+"has finished"
+],
+"a": 1,
+"why": "'Will' lùi thành 'would' sau động từ tường thuật ở quá khứ.",
+"whyNot": [
+"'will' không lùi thì nên sai sau 'said'.",
+"",
+"'finishes' là hiện tại đơn, không khớp.",
+"Present Perfect không phù hợp với 'the following week'."
+],
+"rule": "will → would trong câu tường thuật.",
+"similar": "He said he would call me back."
+},
+{
+"type": "mcq",
+"q": "He asked me ___ I had checked the calculations.",
+"opts": [
+"that",
+"if",
+"what",
+"did"
+],
+"a": 1,
+"why": "Tường thuật câu hỏi Yes/No dùng 'if' hoặc 'whether'.",
+"whyNot": [
+"'that' dùng cho câu kể, không dùng cho câu hỏi.",
+"",
+"'what' cần một chỗ trống thông tin trong câu, ở đây không có.",
+"Không dùng trợ động từ 'did' trong câu tường thuật."
+],
+"rule": "ask + if/whether + S + V cho câu hỏi Yes/No.",
+"similar": "They asked whether we needed more time."
+},
+{
+"type": "fill",
+"q": "Direct: I am working late today. → She said she ___ late that day.",
+"a": [
+"was working"
+],
+"why": "Present Continuous lùi thành Past Continuous: was working.",
+"rule": "am/is + V-ing → was + V-ing."
+},
+{
+"type": "fill",
+"q": "Direct: Please send me the file. → He asked me ___ him the file.",
+"a": [
+"to send"
+],
+"why": "Lời yêu cầu tường thuật bằng ask + somebody + to V.",
+"rule": "ask/tell somebody to do something."
+},
+{
+"type": "error",
+"q": "She told that she had already left.",
+"a": [
+"She said that she had already left.",
+"She told me that she had already left."
+],
+"why": "'Tell' cần tân ngữ người; nếu không có thì phải dùng 'say'.",
+"rule": "say something / tell somebody something."
+},
+{
+"type": "transform",
+"q": "Do not touch the wet concrete.",
+"lead": "The foreman told us",
+"a": [
+"The foreman told us not to touch the wet concrete."
+],
+"why": "Mệnh lệnh phủ định tường thuật bằng tell somebody not to do something.",
+"rule": "tell + sb + not + to V."
+}
+]
+},
+{
+"id": "relative",
+"title": "Relative Clauses — Mệnh đề quan hệ",
+"lv": "B1–C1",
+"sum": "Dùng who, which, that, whose, where để nối thông tin bổ nghĩa cho danh từ.",
+"sections": [
+{
+"h": "Đại từ quan hệ cơ bản",
+"body": "Chọn đại từ theo loại danh từ đứng trước nó.",
+"formula": [
+"who — người",
+"which — vật, sự việc",
+"that — người hoặc vật (chỉ trong mệnh đề xác định)",
+"whose — sở hữu",
+"where — nơi chốn; when — thời gian; why — lý do"
+],
+"ex": [
+{
+"en": "The engineer who signed the drawing is on leave.",
+"vi": "Vị kỹ sư đã ký bản vẽ đang nghỉ phép."
+},
+{
+"en": "The material which we ordered has arrived.",
+"vi": "Vật liệu mà chúng tôi đặt đã về."
+},
+{
+"en": "The client whose office we visited wants changes.",
+"vi": "Khách hàng mà chúng tôi đã đến thăm văn phòng muốn thay đổi."
+}
+]
+},
+{
+"h": "Xác định và không xác định",
+"body": "Mệnh đề xác định cho thông tin cần thiết, không có dấu phẩy. Mệnh đề không xác định chỉ thêm thông tin phụ, có dấu phẩy và không dùng 'that'.",
+"formula": [
+"Xác định: The report that I sent was wrong. (không phẩy)",
+"Không xác định: The report, which I sent on Monday, was wrong. (có phẩy, không dùng that)"
+],
+"ex": [
+{
+"en": "Students who arrive late will not be allowed in.",
+"vi": "Sinh viên nào đến muộn sẽ không được vào. (giới hạn đối tượng)"
+},
+{
+"en": "My colleague, who lives nearby, often walks to work.",
+"vi": "Đồng nghiệp của tôi, người sống gần đây, thường đi bộ đi làm."
+}
+]
+},
+{
+"h": "Rút gọn mệnh đề",
+"body": "Có thể bỏ đại từ quan hệ khi nó là tân ngữ, hoặc rút thành V-ing và V3.",
+"formula": [
+"The file (which) you sent is corrupted. — bỏ được vì là tân ngữ",
+"The man who is waiting outside → The man waiting outside",
+"The documents which were signed yesterday → The documents signed yesterday"
+],
+"ex": [
+{
+"en": "The parts ordered last week have not arrived.",
+"vi": "Những chi tiết được đặt tuần trước vẫn chưa về."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "The house which I live is old.",
+"r": "The house where I live is old.",
+"n": "Nếu không có giới từ, nơi chốn dùng 'where' (hoặc 'which I live in')."
+},
+{
+"w": "My boss, that is from Hanoi, speaks French.",
+"r": "My boss, who is from Hanoi, speaks French.",
+"n": "Mệnh đề không xác định không dùng 'that'."
+},
+{
+"w": "The man who he helped me was kind.",
+"r": "The man who helped me was kind.",
+"n": "Đại từ quan hệ đã làm chủ ngữ, không thêm chủ ngữ thứ hai."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "The contractor ___ equipment broke down has asked for more time.",
+"opts": [
+"who",
+"which",
+"whose",
+"that"
+],
+"a": 2,
+"why": "Thiết bị thuộc về nhà thầu nên dùng đại từ sở hữu 'whose'.",
+"whyNot": [
+"'who' làm chủ ngữ chỉ người, không diễn tả sở hữu.",
+"'which' chỉ vật và cũng không diễn tả sở hữu.",
+"",
+"'that' không diễn tả quan hệ sở hữu."
+],
+"rule": "whose + danh từ để chỉ sở hữu.",
+"similar": "The firm whose bid was lowest won the contract."
+},
+{
+"type": "mcq",
+"q": "Our new office, ___ opened last month, is near the river.",
+"opts": [
+"that",
+"which",
+"where",
+"what"
+],
+"a": 1,
+"why": "Mệnh đề không xác định (có dấu phẩy) chỉ vật nên dùng 'which'.",
+"whyNot": [
+"Không dùng 'that' sau dấu phẩy.",
+"",
+"'where' cần theo sau là một mệnh đề đầy đủ về nơi chốn, không phải chủ ngữ bị thiếu.",
+"'what' không phải đại từ quan hệ trong trường hợp này."
+],
+"rule": "Mệnh đề không xác định: , which / , who.",
+"similar": "The bridge, which cost millions, opened in May."
+},
+{
+"type": "fill",
+"q": "That is the colleague ___ helped me with the drawings.",
+"a": [
+"who",
+"that"
+],
+"why": "Chỉ người và làm chủ ngữ của mệnh đề nên dùng 'who' (hoặc 'that' trong mệnh đề xác định).",
+"rule": "who/that làm chủ ngữ chỉ người."
+},
+{
+"type": "fill",
+"q": "This is the room ___ we keep the samples.",
+"a": [
+"where",
+"in which"
+],
+"why": "Chỉ nơi chốn và sau nó là mệnh đề đầy đủ nên dùng 'where'.",
+"rule": "where = in/at which."
+},
+{
+"type": "error",
+"q": "The report who I submitted was approved.",
+"a": [
+"The report which I submitted was approved.",
+"The report that I submitted was approved."
+],
+"why": "'Report' là vật nên dùng 'which' hoặc 'that', không dùng 'who'.",
+"rule": "who chỉ dùng cho người."
+},
+{
+"type": "transform",
+"q": "The man is waiting at reception. He is from the insurance company.",
+"lead": "The man who",
+"a": [
+"The man who is waiting at reception is from the insurance company."
+],
+"why": "Nối hai câu bằng mệnh đề quan hệ xác định chỉ người.",
+"rule": "Dùng who để gộp thông tin về cùng một người."
+}
+]
+},
+{
+"id": "modals",
+"title": "Modal Verbs — Động từ khiếm khuyết",
+"lv": "B1–C1",
+"sum": "Diễn tả khả năng, nghĩa vụ, lời khuyên và mức độ chắc chắn của suy đoán.",
+"sections": [
+{
+"h": "Nghĩa vụ và lời khuyên",
+"body": "Mức độ bắt buộc giảm dần: must, have to, should, could.",
+"formula": [
+"must — bắt buộc do người nói hoặc quy định",
+"have to — bắt buộc do hoàn cảnh bên ngoài",
+"should / ought to — lời khuyên",
+"must not — cấm; do not have to — không cần"
+],
+"ex": [
+{
+"en": "You must wear safety boots here.",
+"vi": "Ở đây bạn buộc phải mặc giày bảo hộ."
+},
+{
+"en": "You do not have to come early.",
+"vi": "Bạn không cần đến sớm. (không bắt buộc)"
+},
+{
+"en": "You must not smoke near the tanks.",
+"vi": "Bạn không được hút thuốc gần các bồn chứa. (cấm)"
+}
+]
+},
+{
+"h": "Suy đoán theo mức chắc chắn",
+"body": "Chọn modal theo độ tin cậy của phỏng đoán.",
+"formula": [
+"must + V — gần như chắc chắn đúng",
+"might / may / could + V — có thể",
+"cannot + V — chắc chắn không"
+],
+"ex": [
+{
+"en": "He must be at the site; his car is here.",
+"vi": "Chắc anh ấy đang ở công trường, xe anh ấy ở đây."
+},
+{
+"en": "That cannot be the final version.",
+"vi": "Đó không thể là bản cuối."
+}
+]
+},
+{
+"h": "Suy đoán về quá khứ",
+"body": "Dùng modal + have + V3 để nói về quá khứ, kể cả tiếc nuối hoặc phê bình.",
+"formula": [
+"must have + V3 — hẳn là đã",
+"might have + V3 — có lẽ đã",
+"should have + V3 — đáng ra phải (nhưng đã không)",
+"need not have + V3 — đã không cần thiết"
+],
+"ex": [
+{
+"en": "They must have changed the design.",
+"vi": "Hẳn là họ đã thay đổi thiết kế."
+},
+{
+"en": "We should have ordered more cement.",
+"vi": "Đáng ra chúng ta phải đặt thêm xi măng."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "You must to sign the form.",
+"r": "You must sign the form.",
+"n": "Sau modal dùng động từ nguyên thể không 'to' (trừ ought to, have to)."
+},
+{
+"w": "She must not come if she is busy.",
+"r": "She does not have to come if she is busy.",
+"n": "'Must not' là cấm; 'không cần' phải dùng 'do not have to'."
+},
+{
+"w": "I should have went earlier.",
+"r": "I should have gone earlier.",
+"n": "Sau 'have' dùng V3 (gone), không dùng V2 (went)."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "The lights are on, so somebody ___ still be in the office.",
+"opts": [
+"must",
+"should",
+"need",
+"would"
+],
+"a": 0,
+"why": "Có bằng chứng rõ ràng nên suy đoán ở mức gần chắc chắn: 'must be'.",
+"whyNot": [
+"",
+"'should' nghĩa là nên hoặc dự kiến, không phải suy đoán từ bằng chứng.",
+"'need' không dùng kiểu này ở câu khẳng định.",
+"'would' nói về giả định, không phải suy đoán hiện tại."
+],
+"rule": "must + V cho suy đoán gần như chắc chắn ở hiện tại.",
+"similar": "She must know the answer; she wrote the report."
+},
+{
+"type": "mcq",
+"q": "You ___ have told me earlier; I could have changed the order.",
+"opts": [
+"should",
+"must",
+"can",
+"would"
+],
+"a": 0,
+"why": "Phê bình việc đáng ra phải làm nhưng đã không làm: should have + V3.",
+"whyNot": [
+"",
+"'must have told' nghĩa là hẳn bạn đã nói, không phải phê bình.",
+"'can have' không dùng trong nghĩa này.",
+"'would have told' là giả định, không phải phê bình."
+],
+"rule": "should have + V3 diễn tả tiếc nuối hoặc phê bình.",
+"similar": "They should have checked the drawing before printing."
+},
+{
+"type": "fill",
+"q": "Workers ___ (not / have to) wear gloves for this task.",
+"a": [
+"do not have to",
+"don't have to"
+],
+"why": "Không bắt buộc nên dùng 'do not have to'.",
+"rule": "do not have to = không cần thiết."
+},
+{
+"type": "fill",
+"q": "She is not answering. She ___ (might) be in a meeting.",
+"a": [
+"might"
+],
+"why": "Suy đoán ở mức có thể, không chắc chắn, nên dùng 'might be'.",
+"rule": "might/may/could + V cho khả năng."
+},
+{
+"type": "error",
+"q": "You musn't to park in front of the gate.",
+"a": [
+"You must not park in front of the gate.",
+"You mustn't park in front of the gate."
+],
+"why": "Viết đúng là 'must not' hoặc 'mustn't', và sau đó không có 'to'.",
+"rule": "must not + V nguyên thể."
+},
+{
+"type": "transform",
+"q": "It is not necessary for you to attend the whole meeting.",
+"lead": "You",
+"a": [
+"You do not have to attend the whole meeting.",
+"You don't have to attend the whole meeting."
+],
+"why": "Diễn đạt sự không bắt buộc bằng 'do not have to'.",
+"rule": "not necessary = do not have to."
+}
+]
+},
+{
+"id": "gerinf",
+"title": "Gerunds & Infinitives — V-ing và To V",
+"lv": "B1–C1",
+"sum": "Chọn V-ing hay to V theo động từ, giới từ và nghĩa của câu.",
+"sections": [
+{
+"h": "Quy tắc nền",
+"body": "Sau giới từ luôn dùng V-ing. Sau một số động từ chỉ dùng to V, một số chỉ dùng V-ing.",
+"formula": [
+"giới từ + V-ing: interested in working, good at drawing",
+"to V: want, decide, hope, plan, agree, refuse, manage, afford",
+"V-ing: enjoy, avoid, suggest, mind, consider, finish, keep, risk"
+],
+"ex": [
+{
+"en": "We decided to postpone the pour.",
+"vi": "Chúng tôi quyết định hoãn việc đổ bê tông."
+},
+{
+"en": "She suggested checking the levels again.",
+"vi": "Cô ấy đề nghị kiểm tra lại cao độ."
+},
+{
+"en": "I am responsible for ordering materials.",
+"vi": "Tôi chịu trách nhiệm đặt vật liệu."
+}
+]
+},
+{
+"h": "Động từ đổi nghĩa",
+"body": "Một số động từ dùng được cả hai dạng nhưng nghĩa khác nhau rõ rệt.",
+"formula": [
+"remember to do (nhớ để làm) / remember doing (nhớ đã làm)",
+"stop to do (dừng lại để làm) / stop doing (thôi không làm nữa)",
+"try to do (cố gắng) / try doing (thử xem sao)",
+"forget to do (quên không làm) / forget doing (quên là đã làm)"
+],
+"ex": [
+{
+"en": "I stopped smoking two years ago.",
+"vi": "Tôi đã bỏ thuốc hai năm trước."
+},
+{
+"en": "He stopped to read the sign.",
+"vi": "Anh ấy dừng lại để đọc biển báo."
+}
+]
+},
+{
+"h": "Cấu trúc với tân ngữ",
+"body": "Nhiều động từ theo mẫu V + somebody + to V; một số theo mẫu V + somebody + V nguyên thể.",
+"formula": [
+"ask/tell/advise/allow/remind somebody to do something",
+"make/let somebody do something (không 'to')",
+"It is + adj + to V: It is important to check."
+],
+"ex": [
+{
+"en": "The manager allowed us to leave early.",
+"vi": "Quản lý cho phép chúng tôi về sớm."
+},
+{
+"en": "They made him sign the document.",
+"vi": "Họ buộc anh ấy ký văn bản."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "I look forward to meet you.",
+"r": "I look forward to meeting you.",
+"n": "'To' ở đây là giới từ nên theo sau là V-ing."
+},
+{
+"w": "She avoided to answer the question.",
+"r": "She avoided answering the question.",
+"n": "'Avoid' luôn đi với V-ing."
+},
+{
+"w": "He let me to use his laptop.",
+"r": "He let me use his laptop.",
+"n": "Sau 'let' và 'make' dùng V nguyên thể không 'to'."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "We cannot afford ___ the deadline again.",
+"opts": [
+"missing",
+"to miss",
+"miss",
+"missed"
+],
+"a": 1,
+"why": "'Afford' luôn theo sau bởi to V.",
+"whyNot": [
+"'afford doing' không đúng chuẩn.",
+"",
+"Thiếu 'to' sau afford.",
+"Dạng V3 không dùng ở đây."
+],
+"rule": "afford, decide, manage, refuse + to V.",
+"similar": "They managed to finish on time."
+},
+{
+"type": "mcq",
+"q": "Do you mind ___ the window? It is very hot.",
+"opts": [
+"to open",
+"opening",
+"open",
+"opened"
+],
+"a": 1,
+"why": "'Mind' luôn theo sau bởi V-ing.",
+"whyNot": [
+"'mind to open' không đúng.",
+"",
+"Thiếu dạng V-ing.",
+"Dạng V3 không phù hợp."
+],
+"rule": "mind, enjoy, avoid, suggest + V-ing.",
+"similar": "Would you mind waiting outside?"
+},
+{
+"type": "fill",
+"q": "Remember ___ (lock) the office before you leave.",
+"a": [
+"to lock"
+],
+"why": "Nhớ để làm một việc trong tương lai nên dùng 'remember to lock'.",
+"rule": "remember to do = nhớ làm; remember doing = nhớ đã làm."
+},
+{
+"type": "fill",
+"q": "She is good at ___ (explain) complex ideas.",
+"a": [
+"explaining"
+],
+"why": "Sau giới từ 'at' luôn dùng V-ing.",
+"rule": "giới từ + V-ing."
+},
+{
+"type": "error",
+"q": "I am interested in learn more about bridge design.",
+"a": [
+"I am interested in learning more about bridge design."
+],
+"why": "Sau giới từ 'in' phải dùng V-ing: learning.",
+"rule": "interested in + V-ing."
+},
+{
+"type": "transform",
+"q": "It is not a good idea to skip the inspection.",
+"lead": "You should avoid",
+"a": [
+"You should avoid skipping the inspection."
+],
+"why": "'Avoid' đòi hỏi V-ing theo sau.",
+"rule": "avoid + V-ing."
+}
+]
+},
+{
+"id": "articles",
+"title": "Articles — Mạo từ a, an, the",
+"lv": "A2–B2",
+"sum": "Quyết định theo việc người nghe đã biết đối tượng chưa và danh từ đếm được hay không.",
+"sections": [
+{
+"h": "a / an và the",
+"body": "Dùng a/an khi nhắc lần đầu hoặc nói về một cái bất kỳ; dùng the khi cả hai bên đều biết đang nói về cái nào.",
+"formula": [
+"a + phụ âm đầu; an + nguyên âm đầu (theo âm, không theo chữ)",
+"a university /j/ nhưng an hour /aʊ/",
+"the + đối tượng đã xác định hoặc duy nhất"
+],
+"ex": [
+{
+"en": "I need a helmet. The helmet must be yellow.",
+"vi": "Tôi cần một cái mũ. Cái mũ đó phải màu vàng."
+},
+{
+"en": "She is an engineer at a consultancy firm.",
+"vi": "Cô ấy là kỹ sư ở một công ty tư vấn."
+}
+]
+},
+{
+"h": "Không dùng mạo từ",
+"body": "Danh từ số nhiều hoặc không đếm được khi nói chung chung thì không có mạo từ.",
+"formula": [
+"Nói chung: Concrete is strong. / Engineers work long hours.",
+"Tên riêng, bữa ăn, môn học: have lunch, study physics",
+"Cố định: go to work, at home, by car, in bed"
+],
+"ex": [
+{
+"en": "Safety is everyone's responsibility.",
+"vi": "An toàn là trách nhiệm của mọi người."
+},
+{
+"en": "He goes to work by motorbike.",
+"vi": "Anh ấy đi làm bằng xe máy."
+}
+]
+},
+{
+"h": "Trường hợp luôn dùng the",
+"body": "Khi đối tượng là duy nhất, có cụm giới từ xác định, hoặc là so sánh nhất.",
+"formula": [
+"the sun, the government, the environment",
+"the + of: the cost of materials",
+"the + so sánh nhất: the longest bridge",
+"the + tên dãy núi, sông, biển: the Mekong, the Alps"
+],
+"ex": [
+{
+"en": "The cost of steel has risen.",
+"vi": "Giá thép đã tăng."
+},
+{
+"en": "It is the tallest building in the city.",
+"vi": "Đó là tòa nhà cao nhất thành phố."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "I am engineer.",
+"r": "I am an engineer.",
+"n": "Nghề nghiệp số ít cần a/an."
+},
+{
+"w": "The safety is important in the construction.",
+"r": "Safety is important in construction.",
+"n": "Danh từ không đếm được mang nghĩa chung chung thì bỏ 'the'."
+},
+{
+"w": "She went to the home after work.",
+"r": "She went home after work.",
+"n": "'Go home' là cụm cố định, không có mạo từ."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "She works as ___ architect in a small studio.",
+"opts": [
+"a",
+"an",
+"the",
+"(không điền)"
+],
+"a": 1,
+"why": "'Architect' bắt đầu bằng âm nguyên âm /ɑː/ nên dùng 'an'.",
+"whyNot": [
+"'a' chỉ dùng trước âm phụ âm.",
+"",
+"'the' sẽ hàm ý một người cụ thể mà cả hai đã biết.",
+"Nghề nghiệp số ít bắt buộc có mạo từ."
+],
+"rule": "an + âm nguyên âm.",
+"similar": "He is an honest man. (chữ h không đọc)"
+},
+{
+"type": "mcq",
+"q": "___ cost of materials has increased sharply this year.",
+"opts": [
+"A",
+"An",
+"The",
+"(không điền)"
+],
+"a": 2,
+"why": "Có cụm 'of materials' xác định rõ đối tượng nên dùng 'the'.",
+"whyNot": [
+"'A cost' nghe như một khoản chi phí bất kỳ, không khớp.",
+"Sai về âm và nghĩa.",
+"",
+"Thiếu mạo từ khi danh từ đã được xác định cụ thể."
+],
+"rule": "the + danh từ + of + ... .",
+"similar": "The quality of the work was excellent."
+},
+{
+"type": "fill",
+"q": "She has ___ degree in civil engineering.",
+"a": [
+"a"
+],
+"why": "'Degree' đếm được, số ít, nhắc lần đầu nên dùng 'a'. Âm đầu /d/ là phụ âm nên không dùng 'an'.",
+"rule": "a + danh từ đếm được số ít khi nhắc lần đầu."
+},
+{
+"type": "fill",
+"q": "Gõ 'the' hoặc '-' nếu không cần mạo từ: ___ safety is everyone's responsibility.",
+"a": [
+"-",
+"none",
+"khong",
+"không"
+],
+"why": "'Safety' là danh từ không đếm được mang nghĩa chung chung nên không dùng mạo từ.",
+"rule": "Danh từ không đếm được nghĩa chung: không mạo từ."
+},
+{
+"type": "error",
+"q": "He is best engineer in our team.",
+"a": [
+"He is the best engineer in our team."
+],
+"why": "So sánh nhất luôn cần 'the'.",
+"rule": "the + so sánh nhất."
+},
+{
+"type": "transform",
+"q": "Nói chung về vật liệu: Concrete is strong. (viết lại với chủ ngữ số nhiều 'Materials like concrete')",
+"lead": "Materials",
+"a": [
+"Materials like concrete are strong.",
+"Materials such as concrete are strong."
+],
+"why": "Danh từ số nhiều mang nghĩa chung không cần mạo từ, và động từ chia theo số nhiều 'are'.",
+"rule": "Số nhiều nghĩa chung: không mạo từ."
+}
+]
+},
+{
+"id": "preps",
+"title": "Prepositions — Giới từ",
+"lv": "A2–C1",
+"sum": "Giới từ thời gian, nơi chốn và các cụm cố định cần học theo khối, không dịch từng chữ.",
+"sections": [
+{
+"h": "Thời gian",
+"body": "Chọn theo độ dài và loại mốc thời gian.",
+"formula": [
+"at + giờ, thời điểm: at 7 a.m., at night",
+"on + ngày, thứ, ngày tháng: on Monday, on 5 May",
+"in + tháng, năm, mùa, buổi: in July, in 2026, in the morning",
+"for + khoảng thời gian; since + điểm bắt đầu",
+"by + không muộn hơn; until + cho đến khi"
+],
+"ex": [
+{
+"en": "The meeting is at 9 a.m. on Tuesday in June.",
+"vi": "Cuộc họp lúc 9 giờ sáng thứ Ba trong tháng Sáu."
+},
+{
+"en": "Please submit it by Friday.",
+"vi": "Vui lòng gửi trước thứ Sáu."
+}
+]
+},
+{
+"h": "Nơi chốn",
+"body": "at cho điểm, on cho mặt phẳng, in cho không gian bao quanh.",
+"formula": [
+"at the site, at the door, at work",
+"on the wall, on the second floor, on the bridge",
+"in the office, in Hue, in the drawer"
+],
+"ex": [
+{
+"en": "The sign is on the wall at the entrance.",
+"vi": "Biển báo ở trên tường tại lối vào."
+}
+]
+},
+{
+"h": "Cụm cố định hay dùng",
+"body": "Những kết hợp này cần học thuộc vì không suy ra bằng logic.",
+"formula": [
+"depend on, consist of, result in, apply for, deal with",
+"responsible for, interested in, good at, afraid of",
+"according to, in charge of, on behalf of, in accordance with"
+],
+"ex": [
+{
+"en": "The result depends on the soil conditions.",
+"vi": "Kết quả phụ thuộc vào điều kiện đất."
+},
+{
+"en": "She is in charge of quality control.",
+"vi": "Cô ấy phụ trách kiểm soát chất lượng."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "I will finish it until Friday.",
+"r": "I will finish it by Friday.",
+"n": "'By' = không muộn hơn một mốc; 'until' = kéo dài cho đến mốc đó."
+},
+{
+"w": "It depends of the weather.",
+"r": "It depends on the weather.",
+"n": "Luôn là 'depend on'."
+},
+{
+"w": "We arrived to the site at six.",
+"r": "We arrived at the site at six.",
+"n": "'Arrive at' một địa điểm cụ thể, 'arrive in' một thành phố hoặc quốc gia."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "The report must be submitted ___ the end of the month.",
+"opts": [
+"until",
+"by",
+"since",
+"in"
+],
+"a": 1,
+"why": "'By' diễn tả hạn cuối, không muộn hơn thời điểm đó.",
+"whyNot": [
+"'until' nghĩa là kéo dài liên tục đến lúc đó, không phải hạn chót.",
+"",
+"'since' dùng cho điểm bắt đầu trong quá khứ.",
+"'in the end of' không phải cụm chuẩn."
+],
+"rule": "by + mốc thời gian = trước hoặc đúng lúc đó.",
+"similar": "The permit must be renewed by December."
+},
+{
+"type": "mcq",
+"q": "The team is responsible ___ checking all the calculations.",
+"opts": [
+"of",
+"to",
+"for",
+"on"
+],
+"a": 2,
+"why": "Cụm cố định là 'responsible for + V-ing'.",
+"whyNot": [
+"'responsible of' không tồn tại.",
+"'responsible to somebody' nghĩa là báo cáo cho ai, khác nghĩa ở đây.",
+"",
+"'responsible on' không đúng."
+],
+"rule": "responsible for something / for doing something.",
+"similar": "He is responsible for site safety."
+},
+{
+"type": "fill",
+"q": "The office is ___ the third floor.",
+"a": [
+"on"
+],
+"why": "Tầng nhà dùng 'on the ... floor'.",
+"rule": "on + floor."
+},
+{
+"type": "fill",
+"q": "The final cost will depend ___ the soil test results.",
+"a": [
+"on",
+"upon"
+],
+"why": "Cụm cố định 'depend on'.",
+"rule": "depend on something."
+},
+{
+"type": "error",
+"q": "We have been working here since three years.",
+"a": [
+"We have been working here for three years."
+],
+"why": "'Three years' là khoảng thời gian nên dùng 'for'; 'since' chỉ điểm bắt đầu.",
+"rule": "for + khoảng thời gian, since + điểm thời gian."
+},
+{
+"type": "transform",
+"q": "The project started in March and is still running.",
+"lead": "The project has been running",
+"a": [
+"The project has been running since March."
+],
+"why": "'March' là điểm bắt đầu nên dùng 'since' với Present Perfect Continuous.",
+"rule": "since + điểm bắt đầu."
+}
+]
+},
+{
+"id": "inversion",
+"title": "Inversion & Advanced Structures — Đảo ngữ và cấu trúc nâng cao",
+"lv": "C1",
+"sum": "Đảo trợ động từ lên trước chủ ngữ để nhấn mạnh trong văn viết trang trọng.",
+"sections": [
+{
+"h": "Đảo ngữ với từ phủ định",
+"body": "Khi câu bắt đầu bằng một trạng ngữ phủ định, trợ động từ đảo lên trước chủ ngữ như câu hỏi.",
+"formula": [
+"Never / Rarely / Seldom + trợ động từ + S + V",
+"Not only ... but also ...",
+"No sooner had + S + V3 ... than + S + V2",
+"Not until + ... + trợ động từ + S + V"
+],
+"ex": [
+{
+"en": "Never have I seen such a clear drawing.",
+"vi": "Chưa bao giờ tôi thấy một bản vẽ rõ ràng đến thế."
+},
+{
+"en": "Not until the final test did they find the fault.",
+"vi": "Chỉ đến lần thử cuối họ mới tìm ra lỗi."
+},
+{
+"en": "No sooner had we started than it began to rain.",
+"vi": "Chúng tôi vừa bắt đầu thì trời mưa."
+}
+]
+},
+{
+"h": "Đảo ngữ trong điều kiện và so sánh",
+"body": "Bỏ 'if' rồi đảo trợ động từ; dùng 'so/such' để nhấn mức độ.",
+"formula": [
+"Were I in charge, I would change it.",
+"Had they asked, we would have helped.",
+"Should you need anything, please call.",
+"So complex was the design that it took months.",
+"Such was the demand that prices doubled."
+],
+"ex": [
+{
+"en": "So heavy was the rain that work stopped.",
+"vi": "Mưa to đến mức công việc phải dừng lại."
+}
+]
+},
+{
+"h": "Đảo ngữ với only và trạng ngữ nơi chốn",
+"body": "'Only' kết hợp trạng ngữ, và trạng ngữ nơi chốn đứng đầu câu cũng gây đảo ngữ.",
+"formula": [
+"Only after the inspection did we proceed.",
+"Only by working together can we finish on time.",
+"On the wall hung an old map. (đảo với động từ thường)"
+],
+"ex": [
+{
+"en": "Only then did I understand the problem.",
+"vi": "Chỉ đến lúc đó tôi mới hiểu vấn đề."
+}
+]
+}
+],
+"mistakes": [
+{
+"w": "Never I have seen that before.",
+"r": "Never have I seen that before.",
+"n": "Sau trạng ngữ phủ định đầu câu phải đảo trợ động từ lên trước chủ ngữ."
+},
+{
+"w": "Not until he called that I knew.",
+"r": "Not until he called did I know.",
+"n": "Cấu trúc 'not until' dùng đảo ngữ, không dùng 'that'."
+},
+{
+"w": "No sooner we had arrived than it rained.",
+"r": "No sooner had we arrived than it rained.",
+"n": "'No sooner' đi với 'had + S + V3' và nối bằng 'than'."
+}
+],
+"qs": [
+{
+"type": "mcq",
+"q": "Not only ___ the deadline, but they also reduced the cost.",
+"opts": [
+"they met",
+"did they meet",
+"they did meet",
+"met they"
+],
+"a": 1,
+"why": "'Not only' đầu câu đòi hỏi đảo ngữ: did + S + V nguyên thể.",
+"whyNot": [
+"Không đảo ngữ nên sai cấu trúc.",
+"",
+"Thêm 'did' nhưng không đảo lên trước chủ ngữ.",
+"Đảo động từ thường trực tiếp là sai với động từ hành động."
+],
+"rule": "Not only + trợ động từ + S + V, but also ... .",
+"similar": "Not only did she apologise, but she also fixed the error."
+},
+{
+"type": "mcq",
+"q": "___ had we finished the survey than the weather changed.",
+"opts": [
+"No sooner",
+"Hardly",
+"As soon as",
+"Scarcely when"
+],
+"a": 0,
+"why": "'No sooner ... than' là cặp cố định; 'hardly' và 'scarcely' đi với 'when'.",
+"whyNot": [
+"",
+"'Hardly' phải đi với 'when', không đi với 'than'.",
+"'As soon as' không gây đảo ngữ và không đi với 'than'.",
+"Trật tự này không đúng."
+],
+"rule": "No sooner + had + S + V3 + than + S + V2.",
+"similar": "Hardly had he left when the phone rang."
+},
+{
+"type": "fill",
+"q": "Đảo ngữ: I have never worked on such a complex site. → Never ___ on such a complex site.",
+"a": [
+"have I worked"
+],
+"why": "Đưa 'never' lên đầu rồi đảo trợ động từ 'have' trước chủ ngữ 'I'.",
+"rule": "Never + have/has + S + V3."
+},
+{
+"type": "fill",
+"q": "Đảo ngữ điều kiện: If we had known earlier, ... → ___ earlier, we would have acted.",
+"a": [
+"Had we known"
+],
+"why": "Bỏ 'if', đảo 'had' lên trước chủ ngữ.",
+"rule": "Had + S + V3 thay cho If + S + had + V3."
+},
+{
+"type": "error",
+"q": "Only after the test we understood the cause.",
+"a": [
+"Only after the test did we understand the cause."
+],
+"why": "Cụm 'only + trạng ngữ' đầu câu bắt buộc đảo ngữ với trợ động từ 'did'.",
+"rule": "Only + trạng ngữ + trợ động từ + S + V."
+},
+{
+"type": "transform",
+"q": "The design was so complex that it took three months.",
+"lead": "So complex",
+"a": [
+"So complex was the design that it took three months."
+],
+"why": "Đưa 'so + tính từ' lên đầu rồi đảo động từ 'be' trước chủ ngữ.",
+"rule": "So + adj + be + S + that ... ."
+}
+]
+}
+]

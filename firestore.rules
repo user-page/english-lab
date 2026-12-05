@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mỗi người chơi một tài liệu, khóa là uid của tài khoản đăng nhập.
+    match /players/{uid} {
+
+      // Ai cũng đọc được bảng xếp hạng (tài liệu không chứa email).
+      allow read: if true;
+
+      // Chỉ chủ tài khoản ghi được tài liệu của chính mình,
+      // và dữ liệu phải đúng kiểu, trong giới hạn hợp lý.
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+             ['name','xp','week','streak','acc','answered','mastered','badges','level','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0
+        && request.resource.data.xp <= 10000000
+        && request.resource.data.week is int && request.resource.data.week >= 0
+        && request.resource.data.streak is int
+        && request.resource.data.streak >= 0 && request.resource.data.streak <= 20000
+        && request.resource.data.acc is int
+        && request.resource.data.acc >= 0 && request.resource.data.acc <= 100
+        && request.resource.data.answered is int && request.resource.data.answered >= 0
+        && request.resource.data.mastered is int && request.resource.data.mastered >= 0
+        && request.resource.data.badges is int && request.resource.data.badges >= 0
+        && request.resource.data.level is string
+        && request.resource.data.level.size() <= 4;
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

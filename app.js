@@ -4,7 +4,7 @@ const LADDER=[1,3,7,14,30,60];
 const LV_ORDER=["A1","A2","B1","B2","C1","C2"];
 const UKEY="englishlab.users",AKEY="englishlab.active",LEGACY="englishlab.v1";
 const DEF={name:"",level:"B1",voice:"GB",theme:"auto",goal:15,focusMin:10,
-  xp:0,xpHist:{},badges:{},counts:{sessions:0,perfect:0,fixed:0},
+  xp:0,xpHist:{},badges:{},counts:{sessions:0,perfect:0,fixed:0},online:null,
   srs:{},errors:[],stats:{answered:0,correct:0,byType:{},byTopic:{}},hist:{},
   streak:{n:0,last:""},daily:{date:"",c:{spell:0,vocab:0,gram:0,pv:0}},custom:[],setup:false};
 let S=JSON.parse(JSON.stringify(DEF));
@@ -776,6 +776,7 @@ function renderSummary(){
     if(SESS.tag==="daily")bonus+=100;
     if(bonus){SESS.xp=(SESS.xp||0)+bonus;addXP(bonus)}
     save();checkBadges();
+    if(typeof fbAfterSession==="function")fbAfterSession();
   }
   const wrong=SESS.wrongItems;
   let h='<div class="wrap"><div class="card" style="text-align:center;padding:28px 20px">'+
@@ -1225,7 +1226,7 @@ function reviewGroup(t){
 
 /* ===== Bảng xếp hạng ===== */
 let BTAB="xp";
-const BTABS=[["xp","Tổng XP"],["week","Tuần này"],["streak","Chuỗi ngày"],["acc","Độ chính xác"]];
+const BTABS=[["xp","Tổng XP"],["week","Tuần này"],["streak","Chuỗi ngày"],["acc","Độ chính xác"],["world","🌐 Toàn cầu"]];
 function fmtN(n){return (n||0).toLocaleString("vi-VN")}
 function viewRank(){
   const rows=board();
@@ -1251,6 +1252,13 @@ function viewRank(){
   h+='<div class="seg" style="margin-top:14px">'+BTABS.map(([k,l])=>
     '<button class="'+(BTAB===k?"on":"")+'" onclick="BTAB=\''+k+'\';render()">'+l+'</button>').join("")+'</div>';
 
+  if(BTAB==="world"){
+    h+=(typeof viewOnline==="function")?viewOnline()
+      :'<div class="note" style="margin-top:12px">Không tải được phần đua rank online.</div>';
+    h+=badgesHTML()+xpRulesHTML()+'</div>';
+    return h;
+  }
+
   h+='<div class="lst" style="margin-top:10px">';
   rows.forEach((r,i)=>{
     const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
@@ -1270,16 +1278,22 @@ function viewRank(){
       '<div class="row" style="margin-top:11px"><button class="btn sm" onclick="navTo(\'account\')">Thêm tài khoản</button></div></div>';
   }
 
+  h+=badgesHTML();
+  h+=xpRulesHTML();
+  h+='</div>';return h;
+}
+function badgesHTML(){
   const got=Object.keys(S.badges||{}).length;
-  h+='<div class="sec"><h2>Huy hiệu</h2><span class="lnk">'+got+' / '+BADGES.length+'</span></div><div class="badges">';
+  let h='<div class="sec"><h2>Huy hiệu</h2><span class="lnk">'+got+' / '+BADGES.length+'</span></div><div class="badges">';
   BADGES.forEach(b=>{
     const on=!!S.badges[b.id];
     h+='<div class="bg'+(on?" on":"")+'"><span class="i">'+b.i+'</span><b>'+esc(b.n)+'</b><span>'+esc(b.d)+'</span>'+
       (on?'<span class="xs mut">Đạt '+esc(S.badges[b.id])+'</span>':'<span class="xs mut">Chưa mở khóa</span>')+'</div>';
   });
-  h+='</div>';
-
-  h+='<div class="sec"><h2>Cách tính điểm</h2></div><div class="card"><dl class="xprule">'+
+  return h+'</div>';
+}
+function xpRulesHTML(){
+  return '<div class="sec"><h2>Cách tính điểm</h2></div><div class="card"><dl class="xprule">'+
     '<dt>Mỗi câu đúng</dt><dd>10 XP, nhân theo cấp độ câu hỏi (A2 ×1 · B1 ×1,2 · B2 ×1,5 · C1 ×1,8) và theo dạng bài (gõ câu ×1,5 · gõ từ ×1,25 · sắp xếp ×1,3 · trắc nghiệm ×1)</dd>'+
     '<dt>Combo trong phiên</dt><dd>+2 XP cho mỗi câu đúng liên tiếp, tối đa +20 XP một câu</dd>'+
     '<dt>Câu đầu tiên trong ngày</dt><dd>thưởng chuỗi ngày: số ngày liên tiếp × 5 XP, tối đa 50 XP</dd>'+
@@ -1287,9 +1301,8 @@ function viewRank(){
     '<dt>Kết thúc phiên</dt><dd>+30 XP nếu đạt từ 80% (tối thiểu 5 câu), thêm +20 XP nếu đúng 100% với ít nhất 8 câu</dd>'+
     '<dt>Daily Challenge</dt><dd>+100 XP khi hoàn thành</dd>'+
     '<dt>Trả lời sai</dt><dd>không bị trừ điểm — chỉ không được cộng</dd>'+
-    '</dl><p class="xs mut" style="margin-top:12px">Bảng xếp hạng tính trên các tài khoản của trình duyệt này. '+
-    'Muốn đua với người ở máy khác thì cần một máy chủ chung — nói tôi biết nếu bạn muốn làm bước đó.</p></div>';
-  h+='</div>';return h;
+    '</dl><p class="xs mut" style="margin-top:12px">Bốn bảng đầu so các tài khoản trong trình duyệt này. '+
+    'Tab 🌐 Toàn cầu so với mọi người dùng chung máy chủ, cần đăng nhập.</p></div>';
 }
 
 /* ===== Error Bank ===== */

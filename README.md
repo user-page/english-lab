@@ -50,3 +50,30 @@ data/grammar.json    10 chương, 60 câu có giải thích
 data/phrasal.json    40 phrasal verbs
 netlify.toml    cấu hình cho Netlify (không bắt buộc)
 ```
+
+## Đua rank online (tùy chọn, qua Firebase)
+
+Mặc định trang chạy hoàn toàn trong máy: bảng xếp hạng chỉ so các tài khoản
+trong cùng một trình duyệt. Muốn so điểm với người ở máy khác thì bật Firebase:
+
+1. Vào https://console.firebase.google.com → **Add project** (tên gì cũng được),
+   có thể tắt Google Analytics.
+2. **Build → Authentication → Get started → Email/Password → Enable → Save**.
+3. **Build → Firestore Database → Create database** → chọn **Production mode** →
+   vùng gần nhất (ví dụ `asia-southeast1`).
+4. Tab **Rules** của Firestore → dán toàn bộ nội dung tệp `firestore.rules`
+   trong repo này → **Publish**.
+5. **Project settings (bánh răng) → General → Your apps → Web `</>`** → đăng ký app →
+   copy đoạn `firebaseConfig` → dán vào tệp `firebase-config.js`, thay dòng
+   `window.FIREBASE_CONFIG = null;`.
+6. **Authentication → Settings → Authorized domains → Add domain**, thêm tên miền
+   của bạn (ví dụ `user-page.github.io` và tên miền Netlify).
+
+Xong, mở trang → **Bảng xếp hạng → tab 🌐 Toàn cầu** → tạo tài khoản bằng email.
+
+Ghi chú:
+- Các giá trị trong `firebaseConfig` không phải bí mật; Firebase thiết kế để lộ
+  công khai. Phần bảo vệ nằm ở Firestore Rules.
+- SDK Firebase được đóng gói sẵn trong `vendor/firebase.js` nên trang không phụ
+  thuộc CDN bên ngoài; nếu tệp đó thiếu, code tự quay về CDN của Google.
+- Bản artifact trên Claude luôn chạy offline vì sandbox chặn kết nối mạng ra ngoài.

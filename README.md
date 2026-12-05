@@ -2,7 +2,7 @@
 
 Phòng luyện tiếng Anh cá nhân: Dictation Lab, Vocabulary Arena, Grammar Quest,
 Phrasal Verb Lab, Review Center (spaced repetition), Error Bank, Focus Mode,
-nhiều tài khoản trên cùng một máy.
+điểm XP với bậc rank và bảng xếp hạng, nhiều tài khoản trên cùng một máy.
 
 Trang tĩnh thuần HTML/CSS/JS — không cần build, không cần server.
 

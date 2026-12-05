@@ -421,3 +421,34 @@ textarea.inp{font-size:16px;min-height:110px;resize:vertical}
   #deco .snowman{left:auto;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));width:48px}
   #sky .santa{top:74px;width:152px}
 }
+
+/* ===== XẾP HẠNG ===== */
+.xpfly{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:60;pointer-events:none;
+  background:var(--amb);color:#fff;font-weight:750;font-size:15px;padding:7px 14px;border-radius:99px;
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.5);animation:xpfly 1.5s cubic-bezier(.2,.7,.3,1) forwards;white-space:nowrap}
+@keyframes xpfly{0%{opacity:0;transform:translateX(-50%) translateY(14px) scale(.9)}
+  18%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+  70%{opacity:1;transform:translateX(-50%) translateY(-34px)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-62px)}}
+.rankbadge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 9px;border-radius:99px;
+  background:color-mix(in oklab,var(--rc) 16%,transparent);border:1px solid color-mix(in oklab,var(--rc) 40%,transparent)}
+.rankbadge span{font-size:19px;line-height:1}
+.rankbadge b{font-size:14px;color:var(--rc);letter-spacing:-.01em}
+.xpbig{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:11px 0 2px}
+.xpbig span{font-size:15px;font-weight:600;color:var(--mut)}
+.rankmini{display:block;border:1px solid var(--line);background:var(--surf);border-radius:var(--r);padding:15px;box-shadow:var(--sh)}
+.rankmini:hover{border-color:var(--acc)}
+.rankrow .pos{width:34px;flex:none;text-align:center;font-weight:750;font-size:14px;color:var(--mut)}
+.rankrow.me{background:var(--acc-soft)}
+.rankrow .val{text-align:right;font-weight:750;font-size:16px;flex:none;min-width:62px}
+.rankrow .val i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
+.bg{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:13px;opacity:.55}
+.bg.on{opacity:1;border-color:color-mix(in oklab,var(--acc) 35%,var(--line))}
+.bg .i{font-size:22px;display:block;filter:grayscale(1)}
+.bg.on .i{filter:none}
+.bg b{display:block;font-size:14px;margin-top:5px}
+.bg span{display:block;font-size:12px;color:var(--mut);line-height:1.45}
+.xprule dt{font-size:13px;font-weight:700;margin-top:10px}
+.xprule dd{font-size:13.5px;color:var(--mut);margin-top:1px}
+@media (max-width:480px){.badges{grid-template-columns:1fr 1fr}.xpbig{font-size:26px}.rankrow .val{min-width:54px;font-size:15px}}

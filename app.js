@@ -4,6 +4,7 @@ const LADDER=[1,3,7,14,30,60];
 const LV_ORDER=["A1","A2","B1","B2","C1","C2"];
 const UKEY="englishlab.users",AKEY="englishlab.active",LEGACY="englishlab.v1";
 const DEF={name:"",level:"B1",voice:"GB",theme:"auto",goal:15,focusMin:10,
+  xp:0,xpHist:{},badges:{},counts:{sessions:0,perfect:0,fixed:0},
   srs:{},errors:[],stats:{answered:0,correct:0,byType:{},byTopic:{}},hist:{},
   streak:{n:0,last:""},daily:{date:"",c:{spell:0,vocab:0,gram:0,pv:0}},custom:[],setup:false};
 let S=JSON.parse(JSON.stringify(DEF));
@@ -33,6 +34,14 @@ function fixState(o){
   out.streak=Object.assign({n:0,last:""},out.streak||{});
   out.daily=Object.assign({date:"",c:{spell:0,vocab:0,gram:0,pv:0}},out.daily||{});
   out.daily.c=Object.assign({spell:0,vocab:0,gram:0,pv:0},out.daily.c||{});
+  out.xpHist=out.xpHist&&typeof out.xpHist==="object"?out.xpHist:{};
+  out.badges=out.badges&&typeof out.badges==="object"?out.badges:{};
+  out.counts=Object.assign({sessions:0,perfect:0,fixed:0},out.counts||{});
+  if(typeof out.xp!=="number"||!isFinite(out.xp)){
+    /* tài khoản có từ trước khi có hệ thống điểm: quy đổi thành tích cũ thành XP */
+    const mastered=Object.keys(out.srs).filter(k=>out.srs[k]&&out.srs[k].step>=3).length;
+    out.xp=Math.round((out.stats.correct||0)*10+mastered*25);
+  }
   if(LV_ORDER.indexOf(out.level)<0)out.level="B1";
   out.goal=Math.max(5,parseInt(out.goal,10)||15);
   return out;
@@ -122,12 +131,14 @@ function srsKey(t,id){return t+":"+id}
 function srsGet(k){return S.srs[k]||null}
 function srsStatus(k){const r=S.srs[k];if(!r)return "new";if(r.step<=0)return "learning";if(r.step<3)return "review";return "mastered"}
 function srsGrade(k,g,meta){
+  const before=srsStatus(k);
   const r=S.srs[k]||{step:-1,reps:0,lapses:0};
   if(g===0){r.step=0;r.lapses++;r.due=today()}
   else if(g===1){r.step=Math.max(0,r.step);r.due=addD(Math.max(1,Math.round(LADDER[r.step]*.6)))}
   else if(g===2){r.step=Math.min(LADDER.length-1,r.step+1);r.due=addD(LADDER[r.step])}
   else{r.step=Math.min(LADDER.length-1,r.step+2);r.due=addD(LADDER[r.step])}
   r.reps++;r.seen=today();if(meta)r.m=meta;S.srs[k]=r;save();
+  if(before!=="mastered"&&srsStatus(k)==="mastered"&&typeof addXP==="function")addXP(25,"đã nhớ tốt");
 }
 function dueKeys(prefix){
   const t=today();
@@ -200,7 +211,7 @@ function pvPool(){const p=PV.filter(x=>inLevel(x.lv));return p.length?p:PV}
 function gramQs(){const out=[];GRAM.forEach(c=>c.qs.forEach((q,i)=>out.push({ch:c,q:q,id:c.id+"#"+i})));return out}
 
 /* ---- điều hướng ---- */
-const ROUTES=["home","dictation","vocab","grammar","phrasal","review","errors","builder","settings","account"];
+const ROUTES=["home","dictation","vocab","grammar","phrasal","review","errors","builder","settings","account","rank"];
 function route(){const h=(location.hash||"#home").replace("#","");return ROUTES.includes(h)?h:"home"}
 function navTo(r){if(location.hash==="#"+r)render();else location.hash="#"+r}
 window.addEventListener("hashchange",()=>{SESS=null;render()});
@@ -603,6 +614,7 @@ function renderSession(){
     '<button class="icb" onclick="exitSession()" title="Thoát">✕</button>'+
     '<div><div class="t">'+esc(SESS.title)+'</div><div class="xs mut">Câu '+(SESS.i+1)+" / "+n+'</div></div>'+
     '<div class="sp">'+
+      (SESS.xp?'<span class="chip am">⚡ '+SESS.xp+'</span>':"")+
       (SESS.limit?'<span class="timer" id="tmr">'+fmtTime(SESS.left)+'</span><button class="icb" onclick="togglePause()" title="Tạm dừng">'+(SESS.paused?"▶":"❚❚")+'</button>':"")+
       '<button class="icb" onclick="document.body.classList.toggle(\'focus\')" title="Chế độ tập trung">◎</button>'+
     '</div></div>'+
@@ -671,7 +683,17 @@ function finish(ok,given,extra){
     correct:it.kind==="mcq"?it.opts[it.a]:(it.answers||[""])[0],given:given||""});
   else clearError(it.key);
   if(it.srs&&!SESS.srsMode)srsGrade(it.key,ok?2:0);
-  if(ok)confettiBurst(SESS.streak>=3?26:16);
+  if(ok){
+    confettiBurst(SESS.streak>=3?26:16);
+    const wasError=S.errors.some(e=>e.key===it.key);
+    if(wasError)S.counts.fixed=(S.counts.fixed||0)+1;
+    let gain=xpFor(it,SESS.streak);
+    const bonus=dailyBonus();
+    if(bonus)gain+=bonus;
+    SESS.xp=(SESS.xp||0)+gain;
+    addXP(gain,bonus?"chuỗi ngày":(SESS.streak>=3?"combo x"+SESS.streak:""));
+    checkBadges();
+  }
   adapt(ok);
   render();
 }
@@ -744,10 +766,23 @@ function renderSummary(){
   clearInterval(TICK);
   const n=SESS.right+SESS.wrong,pct=n?Math.round(SESS.right/n*100):0;
   if(pct>=80&&n>=3)setTimeout(()=>confettiBurst(60),120);
+  if(!SESS.counted&&n>0){
+    SESS.counted=true;
+    S.counts.sessions=(S.counts.sessions||0)+1;
+    if(pct===100&&n>=8)S.counts.perfect=(S.counts.perfect||0)+1;
+    let bonus=0;
+    if(pct>=80&&n>=5)bonus+=30;
+    if(pct===100&&n>=8)bonus+=20;
+    if(SESS.tag==="daily")bonus+=100;
+    if(bonus){SESS.xp=(SESS.xp||0)+bonus;addXP(bonus)}
+    save();checkBadges();
+  }
   const wrong=SESS.wrongItems;
   let h='<div class="wrap"><div class="card" style="text-align:center;padding:28px 20px">'+
     '<div style="font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--acc)">'+SESS.right+" / "+n+'</div>'+
     '<div class="mut sm">Chính xác '+pct+'% · '+esc(SESS.title)+'</div>'+
+    '<div class="row" style="justify-content:center;margin-top:10px"><span class="chip am">⚡ +'+(SESS.xp||0)+' XP phiên này</span>'+
+    '<span class="chip">'+rankOf(S.xp).r.i+' '+esc(rankOf(S.xp).r.n)+' · '+(S.xp||0).toLocaleString("vi-VN")+' XP</span></div>'+
     '<p style="margin:14px 0 4px">'+(pct>=80?"Phiên học rất tốt. Những mục này sẽ được xếp lịch ôn lại tự động."
       :pct>=50?"Tiến bộ ổn. Các câu sai đã được lưu vào Error Bank để ôn lại."
       :"Phần này còn mới với bạn. Các câu sai đã vào Error Bank và sẽ quay lại sớm hơn.")+'</p>'+
@@ -821,7 +856,7 @@ function dailyChallenge(){
     pick(vocabPool(),5).map(w=>genVocab(w,pick(["meaning","blank","coll","def"],1)[0])),
     pick(gramQs().filter(g=>inLevel(g.ch.lv)),5).map(g=>genGram(g)),
     pick(pvPool(),5).map(p=>genPV(p,pick(["meaning","blank","match"],1)[0])));
-  startSession({title:"Daily Challenge",items:shuf(items),srsMode:false});
+  startSession({title:"Daily Challenge",items:shuf(items),srsMode:false,tag:"daily"});
 }
 function reviewSession(n){
   const items=dueItems(n||20);
@@ -848,6 +883,15 @@ function viewHome(){
     '<div class="row" style="margin-top:15px"><button class="btn" onclick="startLearning()">▶ Bắt đầu học</button>'+
     '<button class="btn g" onclick="mixSession(8,5,\'Quick Practice 5 phút\')">⚡ Quick Practice 5 phút</button></div></div>';
 
+  const rk=rankOf(S.xp),rows=board().sort((x,y)=>y.xp-x.xp),pos=rows.findIndex(r=>r.me)+1;
+  h+='<button class="card rankmini" onclick="navTo(\'rank\')" style="width:100%;text-align:left;margin-top:12px">'+
+    '<div class="row" style="justify-content:space-between;align-items:center;gap:12px">'+
+    '<div class="rankbadge" style="--rc:'+rk.r.c+'"><span>'+rk.r.i+'</span><b>'+esc(rk.r.n)+'</b></div>'+
+    '<div style="flex:1;min-width:120px"><div class="sm"><b>'+fmtN(S.xp)+' XP</b>'+
+      (rk.next?' <span class="mut">· còn '+fmtN(rk.need)+' XP lên '+esc(rk.next.n)+'</span>':' <span class="mut">· bậc cao nhất</span>')+'</div>'+
+    '<div class="bar" style="margin-top:7px"><i style="width:'+rk.pct+'%"></i></div></div>'+
+    '<div style="text-align:right"><b style="font-size:17px">#'+(pos||1)+'</b><div class="xs mut">/'+rows.length+' người</div></div>'+
+    '</div></button>';
   h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center">'+
       '<div><b style="font-size:15px">Daily Challenge</b><div class="sm mut">5 chính tả · 5 từ vựng · 5 ngữ pháp · 5 phrasal verbs</div></div>'+
       '<button class="btn a sm" onclick="dailyChallenge()">Vào thử thách</button></div></div>';
@@ -871,6 +915,7 @@ function viewHome(){
   if(d>0)h+=hRow("🔁","Ôn "+d+" mục tới hạn","Spaced repetition quyết định phần lớn hiệu quả ghi nhớ","reviewSession()");
   if(S.errors.length)h+=hRow("🧯","Error Bank — "+S.errors.length+" lỗi","Luyện lại đúng những chỗ bạn hay sai","navTo('errors')");
   if(weak.length)h+=hRow("📉","Chủ đề yếu: "+esc(weak[0].t),"Độ chính xác "+weak[0].p+"% — nên luyện thêm","navTo('vocab')");
+  h+=hRow("🏆","Bảng xếp hạng","Xem XP, bậc rank và huy hiệu của mọi tài khoản","navTo(\'rank\')");
   h+=hRow("✍️","Dictation Lab","Nghe và viết lại — phần luyện chính tả và nghe","navTo('dictation')");
   h+=hRow("📘","Grammar Quest","Lý thuyết ngắn, bài tập có giải thích từng đáp án","navTo('grammar')");
   h+='</div>';
@@ -1025,6 +1070,124 @@ function pvDrill(type){
   startSession({title:"Phrasal verbs",items:pool.map(p=>genPV(p,type==="mixed"?pick(["meaning","blank","match","use"],1)[0]:type)),srsMode:false});
 }
 
+
+/* ===== ĐIỂM XP, BẬC RANK VÀ HUY HIỆU ===== */
+const RANKS=[
+  {n:"Tân binh",   i:"🌱", min:0,     c:"#6f8178"},
+  {n:"Đồng",       i:"🥉", min:500,   c:"#b07a43"},
+  {n:"Bạc",        i:"🥈", min:1500,  c:"#8795a1"},
+  {n:"Vàng",       i:"🥇", min:3500,  c:"#c99a3a"},
+  {n:"Bạch kim",   i:"💎", min:7000,  c:"#2f9d96"},
+  {n:"Kim cương",  i:"💠", min:12000, c:"#3f7fd0"},
+  {n:"Cao thủ",    i:"🔥", min:20000, c:"#b3242c"},
+  {n:"Huyền thoại",i:"👑", min:35000, c:"#8257c7"}
+];
+function rankOf(xp){
+  xp=Math.max(0,xp||0);
+  let r=RANKS[0],next=null;
+  for(let i=0;i<RANKS.length;i++){
+    if(xp>=RANKS[i].min){r=RANKS[i];next=RANKS[i+1]||null}
+  }
+  const span=next?next.min-r.min:1,done=next?xp-r.min:span;
+  return {r:r,next:next,pct:next?Math.max(0,Math.min(100,Math.round(done/span*100))):100,
+    need:next?next.min-xp:0};
+}
+const BADGES=[
+  {id:"first",   i:"🎯", n:"Khởi động",        d:"Hoàn thành phiên học đầu tiên"},
+  {id:"week",    i:"🔥", n:"Bền bỉ",           d:"Học 7 ngày liên tiếp"},
+  {id:"spell50", i:"✍️", n:"Tay chính tả",     d:"50 câu chính tả đúng"},
+  {id:"gram50",  i:"📘", n:"Nhà ngữ pháp",     d:"50 câu ngữ pháp đúng"},
+  {id:"vocab100",i:"📖", n:"Kho từ vựng",      d:"100 câu từ vựng đúng"},
+  {id:"pv30",    i:"⇄",  n:"Thợ phrasal verb", d:"30 câu phrasal verb đúng"},
+  {id:"master50",i:"🧠", n:"Bậc thầy ghi nhớ", d:"50 mục đạt mức đã nhớ tốt"},
+  {id:"perfect", i:"⭐", n:"Hoàn hảo",         d:"Một phiên đúng 100% với ít nhất 8 câu"},
+  {id:"fixer",   i:"🧯", n:"Thợ sửa lỗi",      d:"Sửa đúng 20 lỗi trong Error Bank"},
+  {id:"xp5k",    i:"🚀", n:"Năm nghìn",        d:"Đạt tổng 5.000 XP"}
+];
+function correctOf(prefix,st){
+  const bt=(st||S.stats).byType||{};
+  return Object.keys(bt).filter(k=>k.indexOf(prefix+":")===0).reduce((n,k)=>n+(bt[k].c||0),0);
+}
+function masteredCount(st){
+  const srs=(st||S).srs||{};
+  return Object.keys(srs).filter(k=>srs[k]&&srs[k].step>=3).length;
+}
+function checkBadges(){
+  const got=[];
+  const test={
+    first:()=>(S.counts.sessions||0)>=1,
+    week:()=>(S.streak.n||0)>=7,
+    spell50:()=>correctOf("spell")>=50,
+    gram50:()=>correctOf("grammar")>=50,
+    vocab100:()=>correctOf("vocab")>=100,
+    pv30:()=>correctOf("pv")>=30,
+    master50:()=>masteredCount()>=50,
+    perfect:()=>(S.counts.perfect||0)>=1,
+    fixer:()=>(S.counts.fixed||0)>=20,
+    xp5k:()=>(S.xp||0)>=5000
+  };
+  BADGES.forEach(b=>{
+    if(!S.badges[b.id]&&test[b.id]&&test[b.id]()){S.badges[b.id]=today();got.push(b)}
+  });
+  if(got.length){save();got.forEach(b=>toast("Mở khóa huy hiệu "+b.i+" "+b.n))}
+  return got;
+}
+const LVMUL={A1:1,A2:1,B1:1.2,B2:1.5,C1:1.8,C2:2};
+function xpFor(it,comboRun){
+  const lv=String((it.meta&&it.meta.lv)||"B1").split(/[–\-]/)[0].trim();
+  const base=10*(LVMUL[lv]||1.2);
+  const kind=it.kind==="long"?1.5:it.kind==="text"?1.25:it.kind==="order"?1.3:1;
+  const combo=Math.min(20,Math.max(0,comboRun-1)*2);
+  return Math.round(base*kind)+combo;
+}
+function addXP(n,label){
+  if(!n)return 0;
+  n=Math.round(n);
+  S.xp=(S.xp||0)+n;
+  const d=today();S.xpHist[d]=(S.xpHist[d]||0)+n;
+  const old=rankOf((S.xp||0)-n).r.n,now=rankOf(S.xp).r;
+  save();
+  if(old!==now.n)setTimeout(()=>{toast("Lên bậc "+now.i+" "+now.n+"!");confettiBurst(70)},400);
+  if(label)flyXP(n,label);
+  return n;
+}
+function dailyBonus(){
+  const d=today();
+  if(S.daily.date===d&&S.daily.bonus)return 0;
+  dailyReset();S.daily.bonus=1;
+  const n=Math.min(10,S.streak.n||1)*5;
+  save();return n;
+}
+function flyXP(n,label){
+  try{
+    const e=document.createElement("div");
+    e.className="xpfly";e.textContent="+"+n+" XP"+(label?" · "+label:"");
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),1500);
+  }catch(e){}
+}
+function weekXP(hist){
+  hist=hist||S.xpHist;let n=0;
+  for(let i=0;i<7;i++)n+=hist[addD(-i)]||0;
+  return n;
+}
+function board(){
+  const rows=USERS.map(u=>{
+    let o={};try{o=JSON.parse(lsGet(dataKey(u.u))||"{}")}catch(e){}
+    const st=o.stats||{answered:0,correct:0};
+    const srs=o.srs||{};
+    const xp=typeof o.xp==="number"?o.xp:Math.round((st.correct||0)*10);
+    return {u:u.u,xp:xp,week:weekXP(o.xpHist||{}),
+      streak:(o.streak&&o.streak.n)||0,
+      acc:st.answered?Math.round(st.correct/st.answered*100):0,
+      answered:st.answered||0,
+      mastered:Object.keys(srs).filter(k=>srs[k]&&srs[k].step>=3).length,
+      badges:Object.keys(o.badges||{}).length,
+      lv:o.level||"—",me:u.u===USER};
+  });
+  return rows;
+}
+
 /* ===== Review Center ===== */
 function viewReview(){
   const d=dueKeys(),byT=k=>k.split(":")[0];
@@ -1057,6 +1220,76 @@ function reviewGroup(t){
   const items=shuf(dueKeys(t+":")).slice(0,20).map(rebuild).filter(Boolean);
   if(!items.length)return toast("Không dựng được mục nào trong nhóm này.");
   startSession({title:"Review — nhóm đã chọn",items:items,srsMode:true});
+}
+
+
+/* ===== Bảng xếp hạng ===== */
+let BTAB="xp";
+const BTABS=[["xp","Tổng XP"],["week","Tuần này"],["streak","Chuỗi ngày"],["acc","Độ chính xác"]];
+function fmtN(n){return (n||0).toLocaleString("vi-VN")}
+function viewRank(){
+  const rows=board();
+  rows.sort((x,y)=>(y[BTAB]-x[BTAB])||(y.xp-x.xp)||x.u.localeCompare(y.u));
+  const pos=rows.findIndex(r=>r.me)+1;
+  const rk=rankOf(S.xp);
+  const unit={xp:"XP",week:"XP tuần",streak:"ngày",acc:"%"}[BTAB];
+  let h='<div class="wrap"><div class="sec" style="margin-top:18px"><h1>Bảng xếp hạng</h1></div>';
+
+  h+='<div class="card rankcard"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:14px">'+
+    '<div><div class="rankbadge" style="--rc:'+rk.r.c+'"><span>'+rk.r.i+'</span><b>'+esc(rk.r.n)+'</b></div>'+
+    '<div class="xpbig">'+fmtN(S.xp)+' <span>XP</span></div>'+
+    '<div class="sm mut">'+esc(USER)+' · hạng '+(pos||1)+' / '+rows.length+' tài khoản · '+fmtN(weekXP())+' XP tuần này</div></div>'+
+    '<div style="text-align:right"><span class="chip am">🔥 '+(S.streak.n||0)+' ngày</span></div></div>';
+  if(rk.next){
+    h+='<div class="bar" style="margin-top:14px"><i style="width:'+rk.pct+'%"></i></div>'+
+       '<div class="xs mut" style="margin-top:6px">Còn '+fmtN(rk.need)+' XP nữa để lên bậc '+rk.next.i+' '+esc(rk.next.n)+'</div>';
+  } else {
+    h+='<div class="xs mut" style="margin-top:12px">Bạn đã ở bậc cao nhất. Giữ chuỗi ngày để không tụt hạng trong bảng.</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="seg" style="margin-top:14px">'+BTABS.map(([k,l])=>
+    '<button class="'+(BTAB===k?"on":"")+'" onclick="BTAB=\''+k+'\';render()">'+l+'</button>').join("")+'</div>';
+
+  h+='<div class="lst" style="margin-top:10px">';
+  rows.forEach((r,i)=>{
+    const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
+    const rr=rankOf(r.xp).r;
+    const val=BTAB==="acc"?r.acc+"%":fmtN(r[BTAB]);
+    h+='<div class="it rankrow'+(r.me?" me":"")+'">'+
+      '<span class="pos">'+(medal||("#"+(i+1)))+'</span>'+
+      '<span class="m"><b>'+esc(r.u)+(r.me?' <span class="chip ac" style="font-size:10px">bạn</span>':"")+'</b>'+
+      '<span>'+rr.i+' '+esc(rr.n)+' · '+fmtN(r.xp)+' XP · '+r.answered+' câu · '+r.mastered+' mục đã nhớ'+
+      (r.badges?' · '+r.badges+' huy hiệu':"")+'</span></span>'+
+      '<span class="val">'+val+'<i>'+unit+'</i></span></div>';
+  });
+  h+='</div>';
+  if(rows.length<2){
+    h+='<div class="note" style="margin-top:12px">Đang chỉ có một tài khoản nên bảng xếp hạng chưa có ai để đua. '+
+      'Tạo thêm tài khoản cho người cùng học trên máy này ở mục Tài khoản, mỗi người sẽ có XP và bậc riêng.'+
+      '<div class="row" style="margin-top:11px"><button class="btn sm" onclick="navTo(\'account\')">Thêm tài khoản</button></div></div>';
+  }
+
+  const got=Object.keys(S.badges||{}).length;
+  h+='<div class="sec"><h2>Huy hiệu</h2><span class="lnk">'+got+' / '+BADGES.length+'</span></div><div class="badges">';
+  BADGES.forEach(b=>{
+    const on=!!S.badges[b.id];
+    h+='<div class="bg'+(on?" on":"")+'"><span class="i">'+b.i+'</span><b>'+esc(b.n)+'</b><span>'+esc(b.d)+'</span>'+
+      (on?'<span class="xs mut">Đạt '+esc(S.badges[b.id])+'</span>':'<span class="xs mut">Chưa mở khóa</span>')+'</div>';
+  });
+  h+='</div>';
+
+  h+='<div class="sec"><h2>Cách tính điểm</h2></div><div class="card"><dl class="xprule">'+
+    '<dt>Mỗi câu đúng</dt><dd>10 XP, nhân theo cấp độ câu hỏi (A2 ×1 · B1 ×1,2 · B2 ×1,5 · C1 ×1,8) và theo dạng bài (gõ câu ×1,5 · gõ từ ×1,25 · sắp xếp ×1,3 · trắc nghiệm ×1)</dd>'+
+    '<dt>Combo trong phiên</dt><dd>+2 XP cho mỗi câu đúng liên tiếp, tối đa +20 XP một câu</dd>'+
+    '<dt>Câu đầu tiên trong ngày</dt><dd>thưởng chuỗi ngày: số ngày liên tiếp × 5 XP, tối đa 50 XP</dd>'+
+    '<dt>Một mục lên mức đã nhớ tốt</dt><dd>+25 XP</dd>'+
+    '<dt>Kết thúc phiên</dt><dd>+30 XP nếu đạt từ 80% (tối thiểu 5 câu), thêm +20 XP nếu đúng 100% với ít nhất 8 câu</dd>'+
+    '<dt>Daily Challenge</dt><dd>+100 XP khi hoàn thành</dd>'+
+    '<dt>Trả lời sai</dt><dd>không bị trừ điểm — chỉ không được cộng</dd>'+
+    '</dl><p class="xs mut" style="margin-top:12px">Bảng xếp hạng tính trên các tài khoản của trình duyệt này. '+
+    'Muốn đua với người ở máy khác thì cần một máy chủ chung — nói tôi biết nếu bạn muốn làm bước đó.</p></div>';
+  h+='</div>';return h;
 }
 
 /* ===== Error Bank ===== */
@@ -1355,7 +1588,7 @@ function render(){
   if(SESS){renderSession();syncNav();return}
   const r=route();
   const V={home:viewHome,dictation:viewDictation,vocab:viewVocab,grammar:viewGrammar,phrasal:viewPhrasal,
-    review:viewReview,errors:viewErrors,builder:viewBuilder,settings:viewSettings,account:viewAccount};
+    review:viewReview,errors:viewErrors,builder:viewBuilder,settings:viewSettings,account:viewAccount,rank:viewRank};
   el("app").innerHTML=(V[r]||viewHome)();
   snowUpdate();
   if(r==="account"){const i=el("loginName");if(i)i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();loginFromInput()}}}

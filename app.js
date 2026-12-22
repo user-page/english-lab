@@ -72,6 +72,7 @@ function userStats(u){
     const srs=o.srs||{};
     const mastered=Object.keys(srs).filter(k=>srs[k]&&srs[k].step>=3).length;
     return {a:(o.stats&&o.stats.answered)||0,streak:(o.streak&&o.streak.n)||0,mastered:mastered,
+      srs:Object.keys(srs).length,xp:Math.round(o.xp||0),err:(o.errors||[]).length,
       lv:o.level||"—",setup:!!o.setup};
   }catch(e){return {a:0,streak:0,mastered:0,lv:"—",setup:false}}
 }
@@ -1566,11 +1567,18 @@ function viewAccount(){
     h+='<div class="sec"><h2>Chuyển sang tài khoản khác</h2></div><div class="lst">';
     others.forEach(u=>{
       const i=ULIST.indexOf(u),st=userStats(u.u);
-      h+='<div class="it"><span class="m"><b>'+esc(u.u)+'</b><span>'+st.a+' câu · '+st.mastered+' mục đã nhớ · trình độ '+esc(st.lv)+'</span></span>'+
+      h+='<div class="it"><span class="m"><b>'+esc(u.u)+'</b><span>'+fmtN(st.xp)+' XP · '+st.a+' câu · '+st.srs+' mục lịch ôn'+
+      (st.err?' · '+st.err+' lỗi':"")+'</span></span>'+
+      '<button class="btn g sm" onclick="mergeFrom('+i+')" title="Gộp tiến độ của tài khoản này vào tài khoản đang dùng">'+
+      (mergeArm===u.u?"⚠ Bấm lại để gộp":"Gộp vào đây")+'</button>'+
       '<button class="btn g sm" onclick="loginAt('+i+')">Chuyển</button>'+
       '<button class="icb" onclick="delUserAt('+i+')" title="Xóa tài khoản">'+(delArm===u.u?"⚠":"✕")+'</button></div>';
     });
     h+='</div>';
+    h+='<div class="note" style="margin-top:12px"><b>Gộp vào đây</b> mang toàn bộ tiến độ của tài khoản đó sang tài khoản '+
+      'đang dùng (<b>'+esc(USER)+'</b>) — XP, lịch ôn tập, Error Bank, huy hiệu, từ tự thêm. '+
+      'Dữ liệu được cộng gộp chứ không ghi đè, và tài khoản nguồn vẫn giữ nguyên. '+
+      'Dùng cái này khi tiến độ cũ của bạn nằm ở một tài khoản tên khác với username online.</div>';
     if(delArm)h+='<div class="note" style="margin-top:12px">Bấm lần nữa vào ⚠ để xóa hẳn tài khoản <b>'+esc(delArm)+'</b> cùng tiến độ của nó.</div>';
   }
   h+='<div class="card" style="margin-top:12px"><b style="font-size:15px">Thêm tài khoản mới</b>'+
@@ -1578,6 +1586,28 @@ function viewAccount(){
   '<div class="field"><input id="loginName" placeholder="tên tài khoản mới" autocomplete="off"></div>'+
   '<div class="row"><button class="btn sm" onclick="loginFromInput()">Tạo và chuyển vào</button></div></div>';
   h+='</div>';return h;
+}
+
+
+/* ===== GỘP TIẾN ĐỘ TỪ TÀI KHOẢN KHÁC TRONG MÁY ===== */
+let mergeArm="";
+function mergeFrom(i){
+  const u=ULIST[i];if(!u||u.u===USER)return;
+  if(mergeArm!==u.u){mergeArm=u.u;render();setTimeout(()=>{if(mergeArm===u.u){mergeArm="";render()}},5000);return}
+  mergeArm="";
+  if(typeof mergeState!=="function")return toast("Không dùng được chức năng gộp ở bản này");
+  let src=null;
+  try{src=JSON.parse(lsGet(dataKey(u.u))||"null")}catch(e){}
+  if(!src)return toast("Không đọc được dữ liệu của "+u.u);
+  const b={xp:S.xp||0,srs:Object.keys(S.srs||{}).length,ans:(S.stats||{}).answered||0};
+  const fresh=b.ans===0&&b.xp===0;   /* tài khoản đang dùng chưa học gì */
+  S=fixState(mergeState(S,src));
+  if(fresh){["level","goal","voice","focusMin"].forEach(k=>{if(src[k]!==undefined)S[k]=src[k]})}
+  S.setup=true;save();
+  const a2={xp:S.xp||0,srs:Object.keys(S.srs||{}).length,ans:(S.stats||{}).answered||0};
+  toast("Đã gộp từ "+u.u+": +"+(a2.xp-b.xp)+" XP, +"+(a2.srs-b.srs)+" mục lịch ôn, +"+(a2.ans-b.ans)+" câu");
+  if(typeof fbPushProgress==="function")fbPushProgress(true);
+  render();
 }
 
 /* ===== onboarding ===== */

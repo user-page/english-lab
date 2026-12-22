@@ -5,7 +5,8 @@
    ============================================================ */
 const FB={state:"off",api:null,auth:null,db:null,user:null,rows:[],err:"",busy:false,lastPush:0};
 /* SDK được đóng gói sẵn trong vendor/firebase.js nên trang không phụ thuộc CDN ngoài */
-const SDK_LOCAL="./vendor/firebase.js";
+const APP_VER="v15";
+const SDK_LOCAL="./vendor/firebase.js?v=15";
 const SDK_CDN="https://www.gstatic.com/firebasejs/11.1.0/";
 
 function fbConfigured(){
@@ -281,6 +282,55 @@ async function fbSyncProgress(force){
   FB.syncedAt=Date.now();
 }
 
+
+/* ===== TỰ KIỂM TRA ĐỒNG BỘ ===== */
+let FBDIAG=null;
+async function fbDiag(){
+  FBDIAG=["⏳ Đang kiểm tra..."];render();
+  const out=[],cfg=window.FIREBASE_CONFIG||{};
+  out.push("Bản trang: "+APP_VER);
+  out.push((cfg.projectId?"✓":"✗")+" Cấu hình Firebase: "+(cfg.projectId||"CHƯA CÓ"));
+  out.push((FB.state==="ready"?"✓":"✗")+" Kết nối SDK: "+FB.state);
+  if(FB.state!=="ready"){FBDIAG=out;render();return}
+  if(!FB.user){
+    out.push("✗ CHƯA ĐĂNG NHẬP trên thiết bị này — tiến độ không thể đồng bộ.");
+    FBDIAG=out;render();return;
+  }
+  out.push("✓ Đã đăng nhập: "+(FB.user.email||"")+"  ·  uid "+String(FB.user.uid).slice(0,10)+"…");
+  let json="";
+  try{
+    const body=JSON.parse(JSON.stringify(S));delete body.online;
+    json=JSON.stringify(body);
+    await FB.api.setDoc(progRef(),{json:json,rev:Math.round(Date.now()/1000),
+      name:String((S.online&&S.online.name)||USER).slice(0,24),updatedAt:FB.api.serverTimestamp()});
+    out.push("✓ Ghi tiến độ lên máy chủ: "+Math.round(json.length/1024)+" KB");
+    FB.syncedAt=Date.now();
+  }catch(e){
+    out.push("✗ GHI TIẾN ĐỘ THẤT BẠI — mã lỗi: "+((e&&e.code)||"?")+"  ·  "+fbErrVi(e));
+    if(String((e&&e.code)||"").indexOf("permission")>=0)
+      out.push("   → Rules chưa có phần progress. Vào Firestore → Rules, dán bản mới rồi Publish.");
+  }
+  try{
+    const s=await FB.api.getDoc(progRef());
+    if(s.exists()){
+      const d=s.data()||{};
+      out.push("✓ Đọc lại được tiến độ trên máy chủ: "+Math.round(String(d.json||"").length/1024)+" KB"+
+        (d.name?" · tên "+d.name:""));
+      try{
+        const r=JSON.parse(d.json||"{}");
+        out.push("   nội dung: "+fmtN(r.xp||0)+" XP · "+Object.keys(r.srs||{}).length+" mục lịch ôn · "+
+          ((r.stats||{}).answered||0)+" câu đã làm");
+      }catch(e2){out.push("   ✗ Dữ liệu trên máy chủ bị lỗi định dạng")}
+    } else out.push("✗ Trên máy chủ CHƯA CÓ tiến độ của tài khoản này");
+  }catch(e){out.push("✗ Đọc tiến độ thất bại — mã lỗi: "+((e&&e.code)||"?"))}
+  try{
+    await FB.api.setDoc(FB.api.doc(FB.db,"players",FB.user.uid),fbPayload());
+    out.push("✓ Ghi bảng xếp hạng");
+  }catch(e){out.push("✗ Ghi bảng xếp hạng thất bại — mã lỗi: "+((e&&e.code)||"?"))}
+  out.push("Tài khoản đang học trên máy này: "+USER+" · "+fmtN(S.xp)+" XP · "+Object.keys(S.srs||{}).length+" mục lịch ôn");
+  FBDIAG=out;render();
+}
+
 /* ---------- giao diện tab Toàn cầu ---------- */
 function viewOnline(){
   if(FB.state==="off"){fbInit().then(()=>{if(route()==="rank")render()})}
@@ -308,7 +358,9 @@ function viewOnline(){
       '<div class="row" style="margin-top:14px">'+
       '<button class="btn sm" onclick="fbSignIn()"'+(FB.busy?" disabled":"")+'>Đăng nhập</button>'+
       '<button class="btn g sm" onclick="fbSignUp()"'+(FB.busy?" disabled":"")+'>Tạo tài khoản mới</button>'+
-      '<button class="btn g sm" onclick="fbReset()">Quên mật khẩu</button></div>'+
+      '<button class="btn g sm" onclick="fbReset()">Quên mật khẩu</button>'+
+      '<button class="btn g sm" onclick="fbDiag()">🔍 Kiểm tra</button></div>'+
+      (FBDIAG?'<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin-top:10px;font-family:ui-monospace,Menlo,monospace">'+esc(FBDIAG.join("\n"))+'</pre>':"")+
       '<p class="xs mut" style="margin-top:10px">Tên hiển thị sẽ công khai với mọi người xem bảng xếp hạng — nên dùng biệt danh. Email không hiển thị cho ai.</p></div>';
     return h;
   }
@@ -319,7 +371,11 @@ function viewOnline(){
     '<span class="chip ok">🌐 '+esc((S.online&&S.online.name)||FB.user.displayName||USER)+'</span>'+
     '<span class="chip">hạng '+(mine>=0?mine+1:"—")+' / '+rows.length+'</span>'+
     '<button class="btn g sm" onclick="fbRefresh()"'+(FB.busy?" disabled":"")+'>'+(FB.busy?"Đang đồng bộ...":"Đồng bộ lại")+'</button>'+
-    '<button class="btn g sm" onclick="fbSignOut()">Đăng xuất</button></div>';
+    '<button class="btn g sm" onclick="fbSignOut()">Đăng xuất</button>'+
+    '<button class="btn g sm" onclick="fbDiag()">🔍 Kiểm tra đồng bộ</button></div>';
+  if(FBDIAG)h+='<div class="card" style="margin-bottom:12px"><b style="font-size:14.5px">Kết quả kiểm tra</b>'+
+    '<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin-top:8px;font-family:ui-monospace,Menlo,monospace">'+
+    esc(FBDIAG.join("\n"))+'</pre></div>';
   h+='<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">'+
     '<div><b style="font-size:14.5px">Tiến độ học đã đồng bộ</b>'+
     '<div class="xs mut">'+Object.keys(S.srs||{}).length+' mục trong lịch ôn · '+(S.errors||[]).length+' lỗi đang lưu · '+

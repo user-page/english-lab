@@ -5,7 +5,7 @@
    ============================================================ */
 const FB={state:"off",api:null,auth:null,db:null,user:null,rows:[],err:"",busy:false,lastPush:0};
 /* SDK được đóng gói sẵn trong vendor/firebase.js nên trang không phụ thuộc CDN ngoài */
-const APP_VER="v15";
+const APP_VER="v16";
 const SDK_LOCAL="./vendor/firebase.js?v=15";
 const SDK_CDN="https://www.gstatic.com/firebasejs/11.1.0/";
 
@@ -36,8 +36,11 @@ async function fbInit(){
     FB.api.onAuthStateChanged(FB.auth,u=>{
       FB.user=u||null;
       if(u){
-        S.online={uid:u.uid,email:u.email||"",name:u.displayName||USER};
+        const nm=cleanName(u.displayName||"")||USER;
+        const switched=ensureLocalUser(nm);
+        S.online={uid:u.uid,email:"",name:nm};
         save();
+        if(switched)toast("Đang dùng tài khoản "+nm+" trên máy này");
         fbSyncProgress(true).then(()=>fbPush(true)).then(()=>fbLoad());
       }
       if(route()==="rank")render();
@@ -51,13 +54,13 @@ async function fbInit(){
 function fbErrVi(e){
   const c=(e&&e.code)||"";
   const m={
-    "auth/invalid-email":"Email không hợp lệ.",
+    "auth/invalid-email":"Username có ký tự không dùng được — chỉ nên dùng chữ, số, dấu chấm và gạch ngang.",
     "auth/missing-password":"Chưa nhập mật khẩu.",
     "auth/weak-password":"Mật khẩu phải từ 6 ký tự trở lên.",
-    "auth/email-already-in-use":"Email này đã có tài khoản — hãy chọn Đăng nhập.",
-    "auth/invalid-credential":"Email hoặc mật khẩu không đúng.",
+    "auth/email-already-in-use":"Username này đã có người dùng. Nếu là của bạn, nhập mật khẩu rồi bấm Đăng nhập.",
+    "auth/invalid-credential":"Username hoặc mật khẩu không đúng.",
     "auth/wrong-password":"Mật khẩu không đúng.",
-    "auth/user-not-found":"Chưa có tài khoản với email này.",
+    "auth/user-not-found":"Chưa có tài khoản với username này — bấm Tạo tài khoản mới.",
     "auth/too-many-requests":"Thử quá nhiều lần, chờ ít phút rồi thử lại.",
     "auth/network-request-failed":"Không kết nối được mạng.",
     "auth/unauthorized-domain":"Tên miền này chưa được cho phép trong Firebase → Authentication → Settings → Authorized domains.",
@@ -65,32 +68,34 @@ function fbErrVi(e){
   };
   return m[c]||((e&&e.message)||"Có lỗi xảy ra.");
 }
+function readLogin(){
+  const nm=cleanName((el("fbUser")||{}).value||""), pw=((el("fbPass")||{}).value||"");
+  return {nm:nm,slug:slugUser(nm),pw:pw};
+}
 async function fbSignUp(){
-  const em=(el("fbEmail").value||"").trim(), pw=el("fbPass").value||"", nm=cleanName(el("fbName").value||USER);
-  if(nm.length<2)return toast("Tên hiển thị cần ít nhất 2 ký tự");
+  const {nm,slug,pw}=readLogin();
+  if(nm.length<2)return toast("Username cần ít nhất 2 ký tự");
+  if(!slug)return toast("Username phải có chữ hoặc số");
+  if(pw.length<6)return toast("Mật khẩu cần ít nhất 6 ký tự");
   FB.busy=true;FB.err="";render();
   try{
-    const r=await FB.api.createUserWithEmailAndPassword(FB.auth,em,pw);
+    const r=await FB.api.createUserWithEmailAndPassword(FB.auth,emailFor(nm),pw);
     await FB.api.updateProfile(r.user,{displayName:nm});
-    S.online={uid:r.user.uid,email:em,name:nm};save();
-    toast("Đã tạo tài khoản online cho "+nm);
+    S.online={uid:r.user.uid,email:"",name:nm};save();
+    toast("Đã tạo tài khoản online: "+nm);
   }catch(e){FB.err=fbErrVi(e)}
   FB.busy=false;render();
 }
 async function fbSignIn(){
-  const em=(el("fbEmail").value||"").trim(), pw=el("fbPass").value||"";
+  const {nm,slug,pw}=readLogin();
+  if(!slug)return toast("Nhập username trước");
+  if(!pw)return toast("Nhập mật khẩu");
   FB.busy=true;FB.err="";render();
   try{
-    await FB.api.signInWithEmailAndPassword(FB.auth,em,pw);
-    toast("Đã đăng nhập đua rank online");
+    await FB.api.signInWithEmailAndPassword(FB.auth,emailFor(nm),pw);
+    toast("Đã đăng nhập: "+nm);
   }catch(e){FB.err=fbErrVi(e)}
   FB.busy=false;render();
-}
-async function fbReset(){
-  const em=(el("fbEmail").value||"").trim();
-  if(!em)return toast("Nhập email trước rồi bấm lại");
-  try{await FB.api.sendPasswordResetEmail(FB.auth,em);toast("Đã gửi email đặt lại mật khẩu")}
-  catch(e){FB.err=fbErrVi(e);render()}
 }
 async function fbSignOut(){
   try{await FB.api.signOut(FB.auth)}catch(e){}
@@ -142,6 +147,26 @@ function fbAfterSession(){
   fbPushProgress(true).then(()=>fbPush(true)).then(()=>fbLoad());
 }
 
+
+
+/* ===== ĐĂNG NHẬP BẰNG USERNAME =====
+   Firebase chỉ nhận email, nên username được quy đổi thành một địa chỉ nội bộ
+   (không gửi thư tới đó bao giờ). Người dùng chỉ thấy username. */
+const USER_DOMAIN="@english-lab.app";
+function slugUser(name){
+  return String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/đ/g,"d").replace(/Đ/g,"D")
+    .toLowerCase().trim().replace(/\s+/g,"-").replace(/[^a-z0-9._-]/g,"");
+}
+function emailFor(name){return slugUser(name)+USER_DOMAIN}
+function ensureLocalUser(name){
+  const n=cleanName(name);
+  if(!n||norm(USER)===norm(n))return false;
+  if(!findUser(n)){USERS.push({u:n,created:today(),last:today()});saveUsers()}
+  const u=findUser(n);
+  USER=u.u;lsSet(AKEY,USER);load();
+  return true;
+}
 
 /* ===== ĐỒNG BỘ TIẾN ĐỘ HỌC GIỮA CÁC MÁY =====
    Lưu toàn bộ state dưới dạng JSON trong progress/{uid} (riêng tư).
@@ -296,7 +321,7 @@ async function fbDiag(){
     out.push("✗ CHƯA ĐĂNG NHẬP trên thiết bị này — tiến độ không thể đồng bộ.");
     FBDIAG=out;render();return;
   }
-  out.push("✓ Đã đăng nhập: "+(FB.user.email||"")+"  ·  uid "+String(FB.user.uid).slice(0,10)+"…");
+  out.push("✓ Đã đăng nhập username: "+(FB.user.displayName||slugUser(String(FB.user.email||"").split("@")[0]))+"  ·  uid "+String(FB.user.uid).slice(0,10)+"…");
   let json="";
   try{
     const body=JSON.parse(JSON.stringify(S));delete body.online;
@@ -348,20 +373,19 @@ function viewOnline(){
   }
   let h='';
   if(!FB.user){
-    h+='<div class="card" style="margin-top:12px"><b style="font-size:15px">Đăng nhập để đua rank online</b>'+
-      '<p class="sm mut" style="margin-top:5px">Tài khoản online tách riêng với tài khoản trong máy. Điểm của tài khoản '+
-      '<b>'+esc(USER)+'</b> sẽ được đồng bộ lên bảng chung sau khi đăng nhập.</p>'+
+    h+='<div class="card" style="margin-top:12px"><b style="font-size:15px">Đăng nhập bằng username</b>'+
+      '<p class="sm mut" style="margin-top:5px">Gõ cùng một username và mật khẩu ở máy nào cũng được — tiến độ học, lịch ôn tập, '+
+      'Error Bank và điểm XP sẽ theo bạn sang máy đó. Không cần email.</p>'+
       (FB.err?'<div class="fb no" style="margin-top:10px"><div class="sm">'+esc(FB.err)+'</div></div>':"")+
-      '<div class="field"><label>Tên hiển thị trên bảng xếp hạng</label><input id="fbName" value="'+esc(USER)+'" maxlength="24" autocomplete="nickname"></div>'+
-      '<div class="field"><label>Email</label><input id="fbEmail" type="email" autocomplete="email" placeholder="ban@example.com"></div>'+
+      '<div class="field"><label>Username</label><input id="fbUser" value="'+esc(USER)+'" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ví dụ: giang"></div>'+
       '<div class="field"><label>Mật khẩu (từ 6 ký tự)</label><input id="fbPass" type="password" autocomplete="current-password" placeholder="••••••"></div>'+
       '<div class="row" style="margin-top:14px">'+
       '<button class="btn sm" onclick="fbSignIn()"'+(FB.busy?" disabled":"")+'>Đăng nhập</button>'+
       '<button class="btn g sm" onclick="fbSignUp()"'+(FB.busy?" disabled":"")+'>Tạo tài khoản mới</button>'+
-      '<button class="btn g sm" onclick="fbReset()">Quên mật khẩu</button>'+
       '<button class="btn g sm" onclick="fbDiag()">🔍 Kiểm tra</button></div>'+
       (FBDIAG?'<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin-top:10px;font-family:ui-monospace,Menlo,monospace">'+esc(FBDIAG.join("\n"))+'</pre>':"")+
-      '<p class="xs mut" style="margin-top:10px">Tên hiển thị sẽ công khai với mọi người xem bảng xếp hạng — nên dùng biệt danh. Email không hiển thị cho ai.</p></div>';
+      '<p class="xs mut" style="margin-top:10px">Username hiện công khai trên bảng xếp hạng nên hãy dùng biệt danh. '+
+      'Không dùng email nên <b>không có chức năng quên mật khẩu</b> — hãy nhớ kỹ mật khẩu, hoặc sao lưu dữ liệu ở Cài đặt.</p></div>';
     return h;
   }
   const rows=FB.rows.slice();

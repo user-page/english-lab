@@ -33,5 +33,22 @@ service cloud.firestore {
 
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Tiến độ học đầy đủ, chỉ chủ tài khoản đọc và ghi được.
+    // Không ai khác xem được dữ liệu học của bạn.
+    match /progress/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json','rev','name','updatedAt'])
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 900000
+        && request.resource.data.rev is int
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 24;
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }

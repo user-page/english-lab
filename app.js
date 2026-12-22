@@ -54,7 +54,7 @@ function load(){
 }
 function save(){
   if(!USER)return;
-  S.name=USER;lsSet(dataKey(USER),JSON.stringify(S));
+  S.name=USER;S.savedAt=Date.now();lsSet(dataKey(USER),JSON.stringify(S));
   const u=findUser(USER);if(u&&u.last!==today()){u.last=today();saveUsers()}
 }
 function migrateLegacy(){

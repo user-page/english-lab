@@ -36,7 +36,8 @@ async function fbInit(){
       FB.user=u||null;
       if(u){
         S.online={uid:u.uid,email:u.email||"",name:u.displayName||USER};
-        save();fbPush(true).then(()=>fbLoad());
+        save();
+        fbSyncProgress(true).then(()=>fbPush(true)).then(()=>fbLoad());
       }
       if(route()==="rank")render();
     });
@@ -131,11 +132,154 @@ async function fbLoad(){
 }
 async function fbRefresh(){
   FB.busy=true;render();
-  await fbPush(true);await fbLoad();
+  await fbSyncProgress(true);await fbPush(true);await fbLoad();
   FB.busy=false;render();
 }
 /* đẩy điểm sau mỗi phiên học */
-function fbAfterSession(){if(FB.state==="ready"&&FB.user)fbPush(true).then(()=>fbLoad())}
+function fbAfterSession(){
+  if(FB.state!=="ready"||!FB.user)return;
+  fbPushProgress(true).then(()=>fbPush(true)).then(()=>fbLoad());
+}
+
+
+/* ===== ĐỒNG BỘ TIẾN ĐỘ HỌC GIỮA CÁC MÁY =====
+   Lưu toàn bộ state dưới dạng JSON trong progress/{uid} (riêng tư).
+   Khi hai máy cùng có dữ liệu thì hợp nhất chứ không ghi đè:
+   lấy giá trị lớn hơn cho các bộ đếm, hợp union cho lịch ôn, lỗi, huy hiệu. */
+const mx=(a,b)=>Math.max(a||0,b||0);
+function mergeCounters(a,b){
+  const out=Object.assign({},a||{});
+  Object.keys(b||{}).forEach(k=>{
+    const x=out[k]||{a:0,c:0},y=b[k]||{a:0,c:0};
+    out[k]={a:mx(x.a,y.a),c:mx(x.c,y.c)};
+  });
+  return out;
+}
+function mergeDates(a,b){
+  const out=Object.assign({},a||{});
+  Object.keys(b||{}).forEach(k=>{
+    const x=out[k],y=b[k];
+    if(typeof y==="number")out[k]=mx(typeof x==="number"?x:0,y);
+    else if(y&&typeof y==="object")out[k]={a:mx((x||{}).a,y.a),c:mx((x||{}).c,y.c)};
+    else if(x===undefined)out[k]=y;
+  });
+  return out;
+}
+function mergeState(local,remote){
+  if(!remote||typeof remote!=="object")return local;
+  const L=local,R=remote;
+  const out=JSON.parse(JSON.stringify(L));
+  const newer=(R.savedAt||0)>(L.savedAt||0);
+
+  out.xp=mx(L.xp,R.xp);
+  out.stats={
+    answered:mx((L.stats||{}).answered,(R.stats||{}).answered),
+    correct:mx((L.stats||{}).correct,(R.stats||{}).correct),
+    byType:mergeCounters((L.stats||{}).byType,(R.stats||{}).byType),
+    byTopic:mergeCounters((L.stats||{}).byTopic,(R.stats||{}).byTopic)
+  };
+  out.hist=mergeDates(L.hist,R.hist);
+  out.xpHist=mergeDates(L.xpHist,R.xpHist);
+
+  /* lịch ôn: giữ bản ghi được ôn gần đây hơn */
+  out.srs=Object.assign({},L.srs||{});
+  Object.keys(R.srs||{}).forEach(k=>{
+    const l=(L.srs||{})[k],r=R.srs[k];
+    if(!l){out.srs[k]=r;return}
+    const ls=String(l.seen||""),rs=String(r.seen||"");
+    out.srs[k]=(rs>ls)?r:(ls>rs)?l:((r.step||0)>(l.step||0)?r:l);
+  });
+
+  /* error bank: hợp union theo key, số lần sai lấy bản lớn hơn */
+  const em={};
+  (L.errors||[]).concat(R.errors||[]).forEach(e=>{
+    if(!e||!e.key)return;
+    const k=e.key+"|"+(e.prompt||"");
+    if(!em[k]||(e.ts||0)>(em[k].ts||0))em[k]=Object.assign({},em[k],e,{n:mx((em[k]||{}).n,e.n)});
+  });
+  out.errors=Object.values(em).sort((p,q)=>(q.ts||0)-(p.ts||0)).slice(0,400);
+
+  /* huy hiệu: giữ ngày đạt sớm nhất */
+  out.badges=Object.assign({},L.badges||{});
+  Object.keys(R.badges||{}).forEach(k=>{
+    const l=out.badges[k],r=R.badges[k];
+    out.badges[k]=(!l||String(r)<String(l))?r:l;
+  });
+
+  out.counts={
+    sessions:mx((L.counts||{}).sessions,(R.counts||{}).sessions),
+    perfect:mx((L.counts||{}).perfect,(R.counts||{}).perfect),
+    fixed:mx((L.counts||{}).fixed,(R.counts||{}).fixed)
+  };
+
+  /* từ tự thêm: hợp union theo id */
+  const cm={};
+  (L.custom||[]).concat(R.custom||[]).forEach(c=>{if(c&&c.id)cm[c.id]=c});
+  out.custom=Object.values(cm);
+
+  /* chuỗi ngày: bản có ngày học gần đây hơn thắng */
+  const ll=String((L.streak||{}).last||""),rl=String((R.streak||{}).last||"");
+  out.streak=(rl>ll)?R.streak:(ll>rl)?L.streak:{n:mx((L.streak||{}).n,(R.streak||{}).n),last:ll};
+
+  /* mục tiêu trong ngày: cùng ngày thì lấy số lớn hơn */
+  const ld=(L.daily||{}).date||"",rd=(R.daily||{}).date||"";
+  if(rd>ld)out.daily=R.daily;
+  else if(rd===ld&&rd){
+    out.daily={date:ld,bonus:mx((L.daily||{}).bonus,(R.daily||{}).bonus),
+      c:{spell:mx((L.daily.c||{}).spell,(R.daily.c||{}).spell),
+         vocab:mx((L.daily.c||{}).vocab,(R.daily.c||{}).vocab),
+         gram:mx((L.daily.c||{}).gram,(R.daily.c||{}).gram),
+         pv:mx((L.daily.c||{}).pv,(R.daily.c||{}).pv)}};
+  }
+
+  /* thiết lập cá nhân: lấy từ bản lưu gần đây hơn */
+  if(newer){["level","goal","voice","theme","focusMin"].forEach(k=>{if(R[k]!==undefined)out[k]=R[k]});}
+  out.savedAt=mx(L.savedAt,R.savedAt);
+  out.setup=L.setup||R.setup||false;
+  return out;
+}
+function progRef(){return FB.api.doc(FB.db,"progress",FB.user.uid)}
+async function fbPushProgress(force){
+  if(FB.state!=="ready"||!FB.user)return false;
+  const now=Date.now();
+  if(!force&&now-(FB.lastProg||0)<15000)return false;
+  FB.lastProg=now;
+  try{
+    const body=JSON.parse(JSON.stringify(S));
+    delete body.online;
+    const json=JSON.stringify(body);
+    if(json.length>900000){FB.err="Tiến độ quá lớn để đồng bộ.";return false}
+    await FB.api.setDoc(progRef(),{
+      json:json,rev:Math.round(now/1000),
+      name:String((S.online&&S.online.name)||USER).slice(0,24),
+      updatedAt:FB.api.serverTimestamp()});
+    FB.syncedAt=now;FB.err="";
+    return true;
+  }catch(e){FB.err=fbErrVi(e);return false}
+}
+async function fbPullProgress(){
+  if(FB.state!=="ready"||!FB.user)return null;
+  try{
+    const snap=await FB.api.getDoc(progRef());
+    if(!snap.exists())return null;
+    const d=snap.data()||{};
+    if(!d.json)return null;
+    return JSON.parse(d.json);
+  }catch(e){FB.err=fbErrVi(e);return null}
+}
+async function fbSyncProgress(force){
+  if(FB.state!=="ready"||!FB.user)return;
+  const remote=await fbPullProgress();
+  if(remote){
+    const before=JSON.stringify({xp:S.xp,srs:Object.keys(S.srs||{}).length});
+    S=fixState(mergeState(S,remote));
+    save();
+    const after=JSON.stringify({xp:S.xp,srs:Object.keys(S.srs||{}).length});
+    if(before!==after)toast("Đã tải tiến độ từ máy chủ về");
+  }
+  await fbPushProgress(true);
+  FB.syncedAt=Date.now();
+}
 
 /* ---------- giao diện tab Toàn cầu ---------- */
 function viewOnline(){
@@ -170,11 +314,18 @@ function viewOnline(){
   }
   const rows=FB.rows.slice();
   const mine=rows.findIndex(r=>r.id===FB.user.uid);
+  const synced=FB.syncedAt?new Date(FB.syncedAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}):null;
   h+='<div class="row" style="margin:12px 0;align-items:center">'+
     '<span class="chip ok">🌐 '+esc((S.online&&S.online.name)||FB.user.displayName||USER)+'</span>'+
     '<span class="chip">hạng '+(mine>=0?mine+1:"—")+' / '+rows.length+'</span>'+
     '<button class="btn g sm" onclick="fbRefresh()"'+(FB.busy?" disabled":"")+'>'+(FB.busy?"Đang đồng bộ...":"Đồng bộ lại")+'</button>'+
     '<button class="btn g sm" onclick="fbSignOut()">Đăng xuất</button></div>';
+  h+='<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">'+
+    '<div><b style="font-size:14.5px">Tiến độ học đã đồng bộ</b>'+
+    '<div class="xs mut">'+Object.keys(S.srs||{}).length+' mục trong lịch ôn · '+(S.errors||[]).length+' lỗi đang lưu · '+
+    fmtN(S.xp)+' XP'+(synced?' · đồng bộ lúc '+synced:'')+'</div></div>'+
+    '<span class="chip ac">tự động</span></div>'+
+    '<p class="xs mut" style="margin-top:9px">Đăng nhập cùng tài khoản này ở máy khác là tiến độ tự về. Hai máy cùng học thì dữ liệu được hợp nhất, không bên nào bị mất.</p></div>';
   if(FB.err)h+='<div class="fb no" style="margin-bottom:10px"><div class="sm">'+esc(FB.err)+'</div></div>';
   if(!rows.length)return h+'<div class="note">Chưa có ai trên bảng. Học một phiên rồi bấm Đồng bộ lại để xuất hiện.</div>';
   h+='<div class="lst">';

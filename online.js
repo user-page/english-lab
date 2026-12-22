@@ -5,7 +5,7 @@
    ============================================================ */
 const FB={state:"off",api:null,auth:null,db:null,user:null,rows:[],err:"",busy:false,lastPush:0};
 /* SDK được đóng gói sẵn trong vendor/firebase.js nên trang không phụ thuộc CDN ngoài */
-const APP_VER="v19";
+const APP_VER="v20";
 const SDK_LOCAL="./vendor/firebase.js?v=15";
 const SDK_CDN="https://www.gstatic.com/firebasejs/11.1.0/";
 

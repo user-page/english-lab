@@ -1581,6 +1581,21 @@ function viewAccount(){
       'Dùng cái này khi tiến độ cũ của bạn nằm ở một tài khoản tên khác với username online.</div>';
     if(delArm)h+='<div class="note" style="margin-top:12px">Bấm lần nữa vào ⚠ để xóa hẳn tài khoản <b>'+esc(delArm)+'</b> cùng tiến độ của nó.</div>';
   }
+  const found=scanStored();
+  h+='<div class="sec"><h2>Dữ liệu tìm thấy trong máy này</h2><span class="lnk">'+found.length+'</span></div>';
+  h+='<div class="lst">';
+  found.forEach(f=>{
+    h+='<div class="it"><span class="m"><b>'+esc(f.name)+(f.name===USER?' <span class="chip ac" style="font-size:10px">đang dùng</span>':"")+'</b>'+
+      '<span>'+fmtN(f.xp)+' XP · '+f.ans+' câu đã làm · '+f.srs+' mục lịch ôn'+(f.err?' · '+f.err+' lỗi':"")+
+      (f.last?' · học gần nhất '+esc(f.last):"")+'</span></span>'+
+      (f.listed?'<span class="chip ok">có trong danh sách</span>'
+              :'<button class="btn g sm" onclick="restoreOrphan('+JSON.stringify(f.name).replace(/"/g,"&quot;")+')">Khôi phục</button>')+
+      '</div>';
+  });
+  h+='</div>';
+  h+='<div class="note" style="margin-top:12px">Đây là toàn bộ dữ liệu English Lab đang nằm trong trình duyệt này. '+
+    'Nếu bạn không thấy lịch sử cũ ở đây, nó đang nằm ở <b>trình duyệt khác, máy khác, hoặc địa chỉ web khác</b> '+
+    '(bản Netlify, bản GitHub Pages và bản trong Claude lưu riêng, không dùng chung). Không có thao tác nào trong app tự xóa dữ liệu.</div>';
   h+='<div class="card" style="margin-top:12px"><b style="font-size:15px">Thêm tài khoản mới</b>'+
   '<p class="sm mut" style="margin-top:5px">Dùng khi có người khác học trên cùng máy này, hoặc khi bạn muốn tách một lộ trình riêng.</p>'+
   '<div class="field"><input id="loginName" placeholder="tên tài khoản mới" autocomplete="off"></div>'+
@@ -1588,6 +1603,37 @@ function viewAccount(){
   h+='</div>';return h;
 }
 
+
+
+/* ===== DÒ TÌM DỮ LIỆU CÒN SÓT TRONG MÁY =====
+   Quét mọi khóa englishlab.data:* kể cả tài khoản không còn trong danh sách,
+   để không bao giờ có chuyện dữ liệu còn đó mà không vào được. */
+function scanStored(){
+  const out=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i)||"";
+      if(k.indexOf("englishlab.data:")!==0)continue;
+      const name=k.slice("englishlab.data:".length);
+      let o=null;try{o=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+      if(!o)continue;
+      const srs=o.srs||{},st=o.stats||{};
+      out.push({name:name,listed:!!findUser(name),xp:Math.round(o.xp||0),
+        ans:st.answered||0,srs:Object.keys(srs).length,err:(o.errors||[]).length,
+        last:(o.streak&&o.streak.last)||""});
+    }
+    const legacy=localStorage.getItem("englishlab.v1");
+    if(legacy){try{const o=JSON.parse(legacy);out.push({name:(o.name||"Tài khoản cũ")+" (bản trước khi có tài khoản)",
+      listed:false,legacy:true,xp:Math.round(o.xp||0),ans:(o.stats||{}).answered||0,
+      srs:Object.keys(o.srs||{}).length,err:(o.errors||[]).length,last:(o.streak&&o.streak.last)||""})}catch(e){}}
+  }catch(e){}
+  return out.sort((x,y)=>y.ans-x.ans);
+}
+function restoreOrphan(name){
+  if(findUser(name))return;
+  USERS.push({u:name,created:today(),last:today()});saveUsers();
+  toast("Đã đưa "+name+" vào danh sách tài khoản");render();
+}
 
 /* ===== GỘP TIẾN ĐỘ TỪ TÀI KHOẢN KHÁC TRONG MÁY ===== */
 let mergeArm="";

@@ -5,7 +5,7 @@
    ============================================================ */
 const FB={state:"off",api:null,auth:null,db:null,user:null,rows:[],err:"",busy:false,lastPush:0};
 /* SDK được đóng gói sẵn trong vendor/firebase.js nên trang không phụ thuộc CDN ngoài */
-const APP_VER="v18";
+const APP_VER="v19";
 const SDK_LOCAL="./vendor/firebase.js?v=15";
 const SDK_CDN="https://www.gstatic.com/firebasejs/11.1.0/";
 
@@ -33,6 +33,12 @@ async function fbInit(){
     FB.auth=FB.api.getAuth(a);
     FB.db=FB.api.getFirestore(a);
     FB.state="ready";
+    /* quay lại trang sau khi rời đi: kéo bản mới nhất từ máy chủ về */
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden||!FB.user)return;
+      if(Date.now()-(FB.syncedAt||0)<90000)return;
+      fbSyncProgress(true).then(()=>{if(route()==="rank")render()});
+    });
     FB.api.onAuthStateChanged(FB.auth,u=>{
       FB.user=u||null;
       if(u){
@@ -41,6 +47,7 @@ async function fbInit(){
         S.online={uid:u.uid,email:"",name:nm};
         save();
         if(switched)toast("Đang dùng tài khoản "+nm+" trên máy này");
+        else toast("Đã đăng nhập "+nm+" — đang đồng bộ tiến độ...");
         fbSyncProgress(true).then(()=>fbPush(true)).then(()=>fbLoad());
       }
       if(route()==="rank")render();

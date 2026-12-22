@@ -1679,6 +1679,9 @@ async function boot(){
     return;
   }
   dailyReset();snowInit();render();
+  /* khởi động lớp đồng bộ ngay khi mở trang, không đợi mở tab Toàn cầu:
+     phiên đăng nhập cũ được khôi phục và tiến độ tự tải về */
+  if(typeof fbInit==="function")fbInit();
   try{if(window.claude&&claude.use){claude.use("sample").then(s=>{SAMPLE=s;if(route()==="builder")render()}).catch(()=>{})}}catch(e){}
   if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.theme==="auto")applyTheme()})}catch(e){}
 }

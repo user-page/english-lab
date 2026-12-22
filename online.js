@@ -5,7 +5,7 @@
    ============================================================ */
 const FB={state:"off",api:null,auth:null,db:null,user:null,rows:[],err:"",busy:false,lastPush:0};
 /* SDK được đóng gói sẵn trong vendor/firebase.js nên trang không phụ thuộc CDN ngoài */
-const APP_VER="v16";
+const APP_VER="v17";
 const SDK_LOCAL="./vendor/firebase.js?v=15";
 const SDK_CDN="https://www.gstatic.com/firebasejs/11.1.0/";
 
@@ -97,10 +97,27 @@ async function fbSignIn(){
   }catch(e){FB.err=fbErrVi(e)}
   FB.busy=false;render();
 }
-async function fbSignOut(){
-  try{await FB.api.signOut(FB.auth)}catch(e){}
-  FB.user=null;FB.rows=[];S.online=null;save();toast("Đã đăng xuất khỏi bảng xếp hạng online");render();
+function withTimeout(p,ms){
+  return Promise.race([p,new Promise(r=>setTimeout(()=>r("timeout"),ms||6000))]);
 }
+async function fbSignOut(){
+  const nm=(S.online&&S.online.name)||USER;
+  FB.busy=true;render();
+  let saved=false;
+  try{
+    const r=await withTimeout(fbPushProgress(true),7000);
+    saved=(r===true);
+    await withTimeout(fbPush(true),4000);
+  }catch(e){}
+  try{await FB.api.signOut(FB.auth)}catch(e){}
+  FB.user=null;FB.rows=[];FBDIAG=null;S.online=null;save();
+  FB.busy=false;
+  toast(saved?("Đã lưu tiến độ của "+nm+" lên máy chủ rồi đăng xuất")
+             :("Đã đăng xuất — tiến độ của "+nm+" vẫn nằm trong máy này"));
+  render();
+}
+/* mở thẳng tab đăng nhập online */
+function goOnline(){BTAB="world";navTo("rank")}
 function fbPayload(){
   const st=S.stats||{answered:0,correct:0};
   return {
@@ -295,7 +312,8 @@ async function fbPullProgress(){
 }
 async function fbSyncProgress(force){
   if(FB.state!=="ready"||!FB.user)return;
-  const remote=await fbPullProgress();
+  const remote=await withTimeout(fbPullProgress(),10000);
+  if(remote==="timeout"){FB.err="Máy chủ phản hồi chậm, chưa tải được tiến độ. Bấm Đồng bộ lại để thử tiếp.";return}
   if(remote){
     const before=JSON.stringify({xp:S.xp,srs:Object.keys(S.srs||{}).length});
     S=fixState(mergeState(S,remote));
@@ -395,7 +413,7 @@ function viewOnline(){
     '<span class="chip ok">🌐 '+esc((S.online&&S.online.name)||FB.user.displayName||USER)+'</span>'+
     '<span class="chip">hạng '+(mine>=0?mine+1:"—")+' / '+rows.length+'</span>'+
     '<button class="btn g sm" onclick="fbRefresh()"'+(FB.busy?" disabled":"")+'>'+(FB.busy?"Đang đồng bộ...":"Đồng bộ lại")+'</button>'+
-    '<button class="btn g sm" onclick="fbSignOut()">Đăng xuất</button>'+
+    '<button class="btn g sm" onclick="fbSignOut()"'+(FB.busy?" disabled":"")+'>Lưu &amp; đăng xuất</button>'+
     '<button class="btn g sm" onclick="fbDiag()">🔍 Kiểm tra đồng bộ</button></div>';
   if(FBDIAG)h+='<div class="card" style="margin-bottom:12px"><b style="font-size:14.5px">Kết quả kiểm tra</b>'+
     '<pre style="white-space:pre-wrap;font-size:12.5px;line-height:1.6;margin-top:8px;font-family:ui-monospace,Menlo,monospace">'+

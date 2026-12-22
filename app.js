@@ -1543,6 +1543,24 @@ function viewAccount(){
   '<div class="row" style="margin-top:12px"><button class="btn sm" onclick="renameUser()">Lưu tên mới</button>'+
   '<button class="btn g sm" onclick="logout()">Đổi tài khoản / Đăng xuất</button></div>'+
   '<p class="xs mut" style="margin-top:10px">Đăng xuất chỉ quay về màn hình chọn tài khoản, tiến độ vẫn được giữ nguyên.</p></div>';
+  /* trạng thái tài khoản online */
+  if(typeof FB!=="undefined"){
+    if(FB.state==="ready"&&FB.user){
+      const on=(S.online&&S.online.name)||USER;
+      h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">'+
+        '<div><b style="font-size:15px">🌐 Đang đăng nhập online: '+esc(on)+'</b>'+
+        '<div class="xs mut">Tiến độ tự đồng bộ sang các máy khác dùng cùng username</div></div>'+
+        '<button class="btn g sm" onclick="fbSignOut()">Lưu &amp; đăng xuất</button></div>'+
+        '<p class="xs mut" style="margin-top:10px">Đăng xuất sẽ lưu tiến độ lên máy chủ trước, '+
+        'và <b>không xóa gì</b> trong máy này: lịch sử học, lịch ôn tập, Error Bank và XP của '+esc(on)+' vẫn còn nguyên. '+
+        'Đăng nhập lại bất cứ lúc nào là dùng tiếp.</p></div>';
+    } else if(FB.state==="ready"||FB.state==="off"||FB.state==="loading"){
+      h+='<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:12px">'+
+        '<div><b style="font-size:15px">Chưa đăng nhập online</b>'+
+        '<div class="xs mut">Đăng nhập bằng username để mang tiến độ sang máy khác và đua rank</div></div>'+
+        '<button class="btn sm" onclick="goOnline()">Đăng nhập</button></div></div>';
+    }
+  }
   const others=ULIST.filter(u=>u.u!==USER);
   if(others.length){
     h+='<div class="sec"><h2>Chuyển sang tài khoản khác</h2></div><div class="lst">';
